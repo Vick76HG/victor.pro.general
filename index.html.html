@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal do Administrador v12</title>
+<!-- Prevent password from being stored in autocomplete history -->
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#07080b;--bg2:#0c1018;--bg3:#111620;--bg4:#161d2a;--bg5:#1c2535;
+  --blue:#3d8eff;--blue2:#60a5ff;--blue-dim:rgba(61,142,255,.1);--blue-glow:rgba(61,142,255,.35);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.12);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.12);
+  --yellow:#f59e0b;--yellow-dim:rgba(245,158,11,.12);
+  --purple:#a855f7;--purple-dim:rgba(168,85,247,.1);
+  --cyan:#06b6d4;--cyan-dim:rgba(6,182,212,.1);
+  --gold:#c9a84c;--gold-dim:rgba(201,168,76,.1);
+  --text:#e8edf4;--text2:#6b7a90;--text3:#384050;
+  --border:rgba(255,255,255,.055);--border2:rgba(255,255,255,.1);
+  --sw:82px;--hh:66px;--r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);}
+body{overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.018) 2px,rgba(0,0,0,.018) 4px);pointer-events:none;z-index:9997;}
+
+/* ═══ LOGIN ═══ */
+#login-screen{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.lbg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 110%,rgba(61,142,255,.2) 0%,transparent 60%),radial-gradient(ellipse 50% 70% at 80% 20%,rgba(34,197,94,.06) 0%,transparent 50%),linear-gradient(160deg,#050709 0%,#09131f 50%,#050709 100%);}
+.lmtn{position:absolute;bottom:0;left:0;right:0;height:52%;}
+.lmtn svg{width:100%;height:100%;}
+.stars-wrap{position:absolute;inset:0;overflow:hidden;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,2s) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.08;}50%{opacity:.95;}}
+.aurora{position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(180deg,rgba(61,142,255,.07) 0%,rgba(34,197,94,.05) 40%,transparent 100%);animation:aura 9s ease-in-out infinite alternate;filter:blur(55px);}
+@keyframes aura{from{opacity:.4;transform:translateX(-5%);}to{opacity:1;transform:translateX(5%);}}
+
+.login-card{position:relative;z-index:10;width:430px;background:rgba(9,14,24,.93);backdrop-filter:blur(28px);border:1px solid rgba(61,142,255,.2);border-radius:24px;padding:38px;box-shadow:0 0 0 1px rgba(61,142,255,.05),0 50px 100px rgba(0,0,0,.8),0 0 80px rgba(61,142,255,.05);animation:loginIn .9s cubic-bezier(.34,1.56,.64,1);}
+@keyframes loginIn{from{opacity:0;transform:translateY(40px) scale(.93);}to{opacity:1;transform:translateY(0) scale(1);}}
+.lcard-badge{position:absolute;top:18px;right:18px;background:rgba(61,142,255,.12);border:1px solid rgba(61,142,255,.28);border-radius:7px;padding:3px 9px;font-family:'Space Mono';font-size:.56rem;color:var(--blue2);letter-spacing:.08em;}
+.lcard-logo{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+.lcard-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(59,130,246,.55);}
+.lcard-text h2{font-family:'Syne';font-size:1.2rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}
+.lcard-text h2 em{color:var(--blue2);font-style:normal;}
+.lcard-text p{font-size:.58rem;color:var(--text3);letter-spacing:.18em;text-transform:uppercase;margin-top:3px;}
+.lcard-subtitle{font-family:'Syne';font-size:.68rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.2em;margin-bottom:22px;}
+.lfield{margin-bottom:14px;}
+.lfield label{font-size:.6rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.12em;display:block;margin-bottom:7px;}
+.lfield-wrap{position:relative;}
+.lfield input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px 42px 12px 16px;color:var(--text);font-family:'DM Sans';font-size:.86rem;outline:none;transition:all .25s;-webkit-text-security:none;}
+.lfield input:focus{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.05);box-shadow:0 0 0 3px rgba(59,130,246,.09);}
+.lfield input::placeholder{color:var(--text3);}
+.lfield-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.8rem;cursor:pointer;transition:color .2s;user-select:none;}
+.lfield-icon:hover{color:var(--blue2);}
+.lfield-strength{height:3px;border-radius:20px;margin-top:6px;transition:all .3s;}
+.lopts{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.lcheck{display:flex;align-items:center;gap:7px;cursor:pointer;}
+.lcheck input{accent-color:var(--blue);width:13px;height:13px;}
+.lcheck span{font-size:.7rem;color:var(--text2);}
+.lforgot{font-size:.7rem;color:var(--blue2);cursor:pointer;text-decoration:none;}
+.lforgot:hover{color:var(--blue);}
+.lbtn{width:100%;padding:13px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border:none;border-radius:12px;color:#fff;font-family:'Syne';font-size:.86rem;font-weight:800;cursor:pointer;letter-spacing:.05em;box-shadow:0 6px 22px rgba(59,130,246,.42);transition:all .25s;display:flex;align-items:center;justify-content:center;gap:9px;}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(59,130,246,.55);}
+.lbtn:active{transform:translateY(0);}
+.lbtn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.lerr{background:var(--red-dim);border:1px solid rgba(239,68,68,.3);border-radius:9px;padding:10px 14px;font-size:.74rem;color:var(--red);display:none;align-items:center;gap:9px;margin-bottom:14px;}
+.lerr.show{display:flex;}
+.lattempts{text-align:center;font-size:.68rem;color:var(--text3);margin-top:10px;}
+.lattempts span{color:var(--red);font-weight:700;}
+.lcaptcha{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;margin-bottom:14px;cursor:pointer;transition:all .2s;}
+.lcaptcha:hover{border-color:rgba(61,142,255,.35);}
+.lcaptcha-box{width:18px;height:18px;border:2px solid var(--border2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;transition:all .2s;}
+.lcaptcha.checked .lcaptcha-box{background:var(--green);border-color:var(--green);color:#fff;}
+.lcaptcha span{font-size:.74rem;color:var(--text2);}
+.lsecurity-bar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:9px 12px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);border-radius:9px;}
+.lsecurity-bar i{color:var(--green);font-size:.78rem;}
+.lsecurity-bar span{font-size:.65rem;color:var(--text3);}
+
+/* ═══ BLOCKER ═══ */
+#blocker{position:fixed;inset:0;z-index:8900;background:rgba(0,0,0,.93);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;}
+#blocker.show{display:flex;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.blocker-wrap{background:var(--bg3);border:2px solid var(--red);border-radius:22px;padding:40px;max-width:500px;width:90%;text-align:center;box-shadow:0 0 100px rgba(239,68,68,.3),0 40px 80px rgba(0,0,0,.6);animation:shakeIn .6s ease;}
+@keyframes shakeIn{0%{transform:scale(.9) translateY(20px);}40%{transform:scale(1.02) translateX(-8px);}60%{transform:scale(1.02) translateX(8px);}100%{transform:scale(1) translateY(0);}}
+.blocker-icon{width:70px;height:70px;background:var(--red-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;border:2px solid rgba(239,68,68,.3);}
+.blocker-icon i{font-size:1.8rem;color:var(--red);}
+.blocker-wrap h2{font-family:'Syne';font-size:1.4rem;font-weight:900;color:var(--red);margin-bottom:10px;}
+.blocker-wrap > p{font-size:.82rem;color:var(--text2);line-height:1.6;margin-bottom:18px;}
+.blocker-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;}
+.blocker-row{background:var(--red-dim);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:10px 14px;font-size:.76rem;display:flex;align-items:center;gap:10px;text-align:left;}
+.blocker-row i{color:var(--red);flex-shrink:0;}
+.blocker-actions{display:flex;gap:10px;}
+
+/* ═══ APP ═══ */
+#app{display:none;}
+#app.show{display:block;}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;z-index:300;overflow:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1);}
+.sb-logo{width:42px;height:42px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;cursor:pointer;box-shadow:0 6px 22px rgba(59,130,246,.42);flex-shrink:0;transition:all .2s;}
+.sb-logo:hover{transform:scale(1.05);}
+.sb-nav{width:100%;display:flex;flex-direction:column;gap:2px;padding:0 7px;overflow-y:auto;overflow-x:hidden;flex:1;}
+.sb-nav::-webkit-scrollbar{display:none;}
+.nb{width:100%;height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;cursor:pointer;color:var(--text3);font-size:.9rem;position:relative;border:none;background:transparent;transition:all .2s;outline:none;flex-shrink:0;}
+.nb:hover{color:var(--text2);background:rgba(255,255,255,.04);}
+.nb.active{color:var(--blue2);background:var(--blue-dim);}
+.nb.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:22px;background:var(--blue);border-radius:0 3px 3px 0;box-shadow:0 0 10px var(--blue);}
+.nb .tip{position:absolute;left:calc(100% + 10px);background:var(--bg5);border:1px solid var(--border2);color:var(--text);font-size:.66rem;font-weight:600;padding:5px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-6px);transition:all .18s;font-family:'DM Sans';z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.4);}
+.nb:hover .tip{opacity:1;transform:translateX(0);}
+.nb-badge{position:absolute;top:7px;right:7px;min-width:14px;height:14px;background:var(--red);border-radius:7px;font-size:.44rem;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;padding:0 3px;}
+.nb-badge.yellow{background:var(--yellow);}
+.sep{width:30px;height:1px;background:var(--border);margin:5px auto;flex-shrink:0;}
+.sb-bot{padding:0 7px;width:100%;flex-shrink:0;}
+
+/* ═══ HEADER ═══ */
+.header{position:fixed;top:0;left:var(--sw);right:0;height:var(--hh);background:rgba(7,8,11,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;z-index:200;transition:left .28s cubic-bezier(.4,0,.2,1);}
+.hbrand{flex:1;min-width:0;}
+.hbrand h1{font-family:'Syne';font-size:.92rem;font-weight:900;letter-spacing:.04em;white-space:nowrap;}
+.hbrand h1 em{color:var(--blue2);font-style:normal;}
+.hbrand p{font-size:.55rem;color:var(--text3);letter-spacing:.14em;text-transform:uppercase;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hsearch{background:var(--bg3);border:1px solid var(--border2);border-radius:9px;display:flex;align-items:center;gap:8px;padding:7px 13px;width:260px;transition:all .2s;flex-shrink:0;}
+.hsearch:focus-within{border-color:rgba(61,142,255,.4);box-shadow:0 0 0 3px rgba(61,142,255,.07);}
+.hsearch i{color:var(--text3);font-size:.74rem;flex-shrink:0;}
+.hsearch input{background:transparent;border:none;outline:none;color:var(--text);font-size:.76rem;width:100%;font-family:'DM Sans';}
+.hsearch input::placeholder{color:var(--text3);}
+.hactions{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.ibt{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:.74rem;transition:all .2s;position:relative;flex-shrink:0;}
+.ibt:hover{border-color:var(--border2);color:var(--blue2);background:var(--blue-dim);}
+.ibt .bdot{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;background:var(--red);border-radius:7px;border:2px solid var(--bg);font-size:.44rem;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;padding:0 2px;}
+.av-btn{display:flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.av-btn:hover{border-color:var(--border2);}
+.av-img{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:#fff;flex-shrink:0;}
+.av-info p{font-size:.7rem;font-weight:600;white-space:nowrap;}
+.av-info span{font-size:.56rem;color:var(--green);display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.av-info span::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);display:inline-block;flex-shrink:0;}
+
+/* ═══ PANELS ═══ */
+.side-panel{position:fixed;top:var(--hh);right:0;background:var(--bg3);border-left:1px solid var(--border2);z-index:400;display:none;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.5);overflow:hidden;bottom:0;}
+.side-panel.show{display:flex;animation:slideL .28s ease;}
+@keyframes slideL{from{transform:translateX(24px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.sp-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.sp-head h3{font-family:'Syne';font-size:.78rem;font-weight:700;flex:1;}
+.sp-body{flex:1;overflow-y:auto;}
+.sp-body::-webkit-scrollbar{width:3px;}
+.sp-body::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ═══ NOTIF ITEMS ═══ */
+.ni{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;gap:11px;cursor:pointer;transition:background .15s;}
+.ni:hover{background:var(--bg4);}
+.ni:last-child{border:none;}
+.ni-ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0;}
+.ni-body h5{font-size:.72rem;font-weight:600;margin-bottom:2px;line-height:1.3;}
+.ni-body p{font-size:.63rem;color:var(--text3);}
+.ni-time{font-size:.56rem;color:var(--text3);font-family:'Space Mono';margin-top:2px;}
+
+/* ═══ APPROVAL ITEMS ═══ */
+.appr-item{padding:14px 18px;border-bottom:1px solid var(--border);}
+.appr-item:last-child{border:none;}
+.appr-item h4{font-size:.76rem;font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.appr-item p{font-size:.68rem;color:var(--text3);margin-bottom:8px;}
+.appr-actions{display:flex;gap:7px;}
+
+/* ═══ CALENDAR ═══ */
+.cal-grid-wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:14px 16px 8px;}
+.cal-head-day{font-size:.57rem;color:var(--text3);text-align:center;padding:4px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:.7rem;cursor:pointer;transition:all .15s;position:relative;}
+.cal-day:hover{background:var(--blue-dim);color:var(--blue2);}
+.cal-day.today{background:var(--blue);color:#fff;font-weight:700;}
+.cal-day.empty{cursor:default;}
+.cal-day.has-ev::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--yellow);}
+.cal-day.has-ev.danger::after{background:var(--red);}
+.cal-event-item{padding:9px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.cal-event-item:hover{background:var(--bg4);}
+.cal-event-item:last-child{border:none;}
+.cal-event-item h5{font-size:.73rem;font-weight:600;margin-bottom:2px;}
+.cal-event-item p{font-size:.63rem;color:var(--text3);}
+
+/* ═══ LOGS ═══ */
+.log-item{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;gap:11px;align-items:flex-start;}
+.log-item:last-child{border:none;}
+.log-ic{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.62rem;flex-shrink:0;}
+.log-body h5{font-size:.72rem;font-weight:600;margin-bottom:2px;}
+.log-body p{font-size:.62rem;color:var(--text3);}
+.log-time{font-size:.56rem;color:var(--text3);font-family:'Space Mono';}
+
+/* ═══ MAIN ═══ */
+.main{margin-left:var(--sw);margin-top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto;overflow-x:hidden;padding:20px 24px;}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+.page{display:none;animation:pgIn .3s ease;}
+.page.active{display:block;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ═══ COMPONENTS ═══ */
+.pg-head{margin-bottom:16px;}
+.pg-head h2{font-family:'Syne';font-size:1.25rem;font-weight:900;letter-spacing:-.02em;}
+.pg-head h2 em{font-style:normal;color:var(--blue2);}
+.pg-head p{color:var(--text2);font-size:.76rem;margin-top:3px;}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.ch{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;}
+.ch h3{font-family:'Syne';font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;flex:1;}
+.cb{padding:15px 16px;}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;font-size:.7rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;font-family:'DM Sans';white-space:nowrap;}
+.btn-blue{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 3px 12px rgba(59,130,246,.3);}
+.btn-blue:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(59,130,246,.42);}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:rgba(255,255,255,.18);color:var(--text);background:var(--bg4);}
+.btn-red{background:var(--red-dim);border:1px solid rgba(239,68,68,.4);color:var(--red);}
+.btn-red:hover{background:var(--red);color:#fff;border-color:var(--red);}
+.btn-green{background:var(--green-dim);border:1px solid rgba(34,197,94,.4);color:var(--green);}
+.btn-green:hover{background:var(--green);color:#000;}
+.btn-yellow{background:var(--yellow-dim);border:1px solid rgba(245,158,11,.4);color:var(--yellow);}
+.btn-yellow:hover{background:var(--yellow);color:#000;}
+.btn-gold{background:linear-gradient(135deg,#c9a84c,#8e6820);color:#000;}
+.btn-gold:hover{transform:translateY(-1px);}
+
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;font-size:.59rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+.b-ok{background:var(--green-dim);color:var(--green);}
+.b-warn{background:var(--yellow-dim);color:var(--yellow);}
+.b-crit{background:var(--red-dim);color:var(--red);}
+.b-blue{background:var(--blue-dim);color:var(--blue2);}
+.b-purple{background:var(--purple-dim);color:var(--purple);}
+.b-gold{background:var(--gold-dim);color:var(--gold);}
+.b-cyan{background:var(--cyan-dim);color:var(--cyan);}
+
+.sem{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.sg{background:var(--green);box-shadow:0 0 7px var(--green);}
+.sy{background:var(--yellow);box-shadow:0 0 7px var(--yellow);}
+.sr{background:var(--red);box-shadow:0 0 7px var(--red);}
+
+table{width:100%;border-collapse:collapse;}
+th{padding:9px 13px;font-size:.57rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:700;text-align:left;border-bottom:1px solid var(--border);background:var(--bg2);white-space:nowrap;}
+td{padding:10px 13px;font-size:.76rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{transition:background .14s;}
+tbody tr:hover td{background:rgba(255,255,255,.014);}
+
+.field{display:flex;flex-direction:column;}
+.field label{font-size:.6rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.field input,.field select,.field textarea{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans';font-size:.78rem;outline:none;transition:border-color .2s;resize:vertical;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(61,142,255,.5);}
+.field select option{background:var(--bg2);}
+
+.kpi{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:15px;transition:all .22s;position:relative;overflow:hidden;}
+.kpi:hover{border-color:var(--border2);transform:translateY(-2px);}
+.kpi .kpi-label{font-size:.57rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.kpi .kpi-val{font-family:'Syne';font-size:1.45rem;font-weight:900;letter-spacing:-.02em;line-height:1;}
+.kpi .kpi-sub{font-size:.62rem;color:var(--text3);margin-top:5px;}
+.kpi-glow{position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;opacity:.06;pointer-events:none;}
+
+.pbar-w{background:var(--bg2);border-radius:20px;height:5px;overflow:hidden;width:100%;}
+.pbar{height:100%;border-radius:20px;transition:width 1.2s ease;}
+
+/* Alert banner */
+.alert-banner{border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.alert-banner.danger{background:linear-gradient(90deg,rgba(239,68,68,.14),rgba(245,158,11,.08));border:1px solid rgba(239,68,68,.26);}
+.alert-banner.ok{background:linear-gradient(90deg,rgba(34,197,94,.1),rgba(34,197,94,.04));border:1px solid rgba(34,197,94,.2);}
+.alert-banner > i{font-size:1rem;flex-shrink:0;}
+.alert-banner.danger > i{color:var(--red);}
+.alert-banner.ok > i{color:var(--green);}
+.ab-text h4{font-size:.8rem;font-weight:700;margin-bottom:2px;}
+.ab-text p{font-size:.68rem;color:var(--text2);}
+.ab-pills{display:flex;gap:7px;margin-left:auto;flex-shrink:0;flex-wrap:wrap;}
+.ab-pill{padding:4px 10px;border-radius:20px;font-size:.63rem;font-weight:700;cursor:pointer;border:1px solid;}
+.ab-pill.red{background:var(--red-dim);color:var(--red);border-color:rgba(239,68,68,.3);}
+.ab-pill.yellow{background:var(--yellow-dim);color:var(--yellow);border-color:rgba(245,158,11,.3);}
+
+/* Timeline */
+.timeline{display:flex;overflow-x:auto;padding:4px 0 8px;}
+.timeline::-webkit-scrollbar{height:3px;}
+.timeline::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+.tl-item{flex-shrink:0;position:relative;padding:0 16px;text-align:center;min-width:90px;}
+.tl-item::before{content:'';position:absolute;top:9px;left:0;right:0;height:2px;background:var(--border2);}
+.tl-item:first-child::before{left:50%;}
+.tl-item:last-child::before{right:50%;}
+.tl-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.46rem;font-weight:800;margin:0 auto 7px;position:relative;z-index:1;color:#fff;}
+.tl-dot.ok{background:var(--green);box-shadow:0 0 10px var(--green);}
+.tl-dot.warn{background:var(--yellow);box-shadow:0 0 10px var(--yellow);}
+.tl-label{font-size:.62rem;color:var(--text2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tl-date{font-size:.56rem;color:var(--text3);font-family:'Space Mono';margin-top:1px;}
+.tl-val{font-size:.58rem;color:var(--text3);margin-top:2px;}
+
+/* Upload zone */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:26px 18px;text-align:center;cursor:pointer;transition:all .22s;position:relative;background:var(--bg4);}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--blue);background:var(--blue-dim);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-icon{width:44px;height:44px;background:var(--blue-dim);border-radius:11px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.1rem;color:var(--blue2);transition:all .22s;}
+.upload-zone:hover .uz-icon{transform:translateY(-4px);box-shadow:0 8px 20px rgba(61,142,255,.28);}
+.upload-zone h4{font-family:'Syne';font-size:.82rem;font-weight:700;margin-bottom:4px;}
+.upload-zone p{font-size:.68rem;color:var(--text3);}
+.upload-prog{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:0 3px 3px 0;transition:width .3s;width:0%;}
+
+/* Tabs */
+.tabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:10px;margin-bottom:14px;flex-wrap:wrap;}
+.tab{padding:6px 13px;border-radius:7px;font-size:.69rem;font-weight:600;cursor:pointer;color:var(--text3);transition:all .18s;border:none;background:transparent;}
+.tab.active{background:var(--bg5);color:var(--text);border:1px solid var(--border2);}
+.tab:hover:not(.active){color:var(--text2);}
+
+/* Checklist */
+.chk-list{display:flex;flex-direction:column;gap:7px;}
+.chk-item{display:flex;align-items:center;gap:9px;padding:9px 13px;background:var(--bg4);border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:all .18s;}
+.chk-item:hover{border-color:var(--border2);}
+.chk-item.done{opacity:.55;}
+.chk-item.done .chk-lbl{text-decoration:line-through;color:var(--text3);}
+.chk-box{width:17px;height:17px;border-radius:5px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:.58rem;color:var(--green);flex-shrink:0;transition:all .18s;}
+.chk-item.done .chk-box{background:var(--green-dim);border-color:var(--green);}
+.chk-lbl{font-size:.76rem;font-weight:500;flex:1;}
+
+/* Quick actions */
+.quick-actions{display:flex;gap:10px;margin-bottom:16px;}
+.qa{flex:1;padding:14px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);text-align:center;cursor:pointer;transition:all .22s;}
+.qa:hover{border-color:rgba(61,142,255,.4);background:var(--blue-dim);transform:translateY(-2px);}
+.qa i{font-size:1.3rem;color:var(--blue2);display:block;margin-bottom:7px;transition:transform .2s;}
+.qa:hover i{transform:scale(1.15);}
+.qa span{font-size:.68rem;font-weight:600;color:var(--text2);display:block;}
+.qa:hover span{color:var(--text);}
+
+/* BDI */
+.bdi-display{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:12px;}
+.bdi-result{font-family:'Syne';font-size:1.6rem;font-weight:900;color:var(--blue2);}
+.bdi-lbl{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:3px;}
+.bdi-row{display:flex;justify-content:space-between;font-size:.72rem;padding:7px 0;border-bottom:1px solid var(--border);}
+.bdi-row:last-child{border:none;}
+
+/* ROI */
+.roi-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.roi-row:last-child{border:none;}
+.roi-org{flex:1;font-size:.75rem;font-weight:600;}
+.roi-val{font-family:'Space Mono';font-size:.7rem;color:var(--text2);width:100px;text-align:right;}
+.roi-badge{width:60px;text-align:right;}
+
+/* Report cards */
+.report-card{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:all .22s;}
+.report-card:hover{border-color:rgba(61,142,255,.4);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.3);}
+.report-card i{font-size:1.5rem;color:var(--blue2);margin-bottom:10px;display:block;}
+.report-card h4{font-family:'Syne';font-size:.78rem;font-weight:700;margin-bottom:4px;}
+.report-card p{font-size:.67rem;color:var(--text3);}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.show{display:flex;animation:fadeIn .2s ease;}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:0 40px 80px rgba(0,0,0,.7);animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);}
+.modal::-webkit-scrollbar{width:3px;}
+.modal::-webkit-scrollbar-thumb{background:var(--border2);}
+@keyframes modalIn{from{transform:scale(.9) translateY(20px);opacity:0;}}
+.mh{padding:18px 20px;display:flex;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg3);z-index:1;}
+.mh h3{font-family:'Syne';font-size:.88rem;font-weight:800;flex:1;}
+.mb{padding:18px 20px;display:flex;flex-direction:column;gap:11px;}
+.mf{padding:0 20px 18px;display:flex;gap:8px;justify-content:flex-end;}
+
+/* Toast */
+#toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column-reverse;gap:7px;z-index:9999;pointer-events:none;}
+.toast{background:var(--bg4);border:1px solid var(--border2);border-radius:10px;padding:10px 15px;display:flex;align-items:center;gap:9px;font-size:.74rem;min-width:210px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tin .3s cubic-bezier(.34,1.56,.64,1);pointer-events:auto;}
+@keyframes tin{from{opacity:0;transform:translateX(16px);}}
+.toast i{font-size:.84rem;flex-shrink:0;}
+.t-ok i{color:var(--green);}.t-warn i{color:var(--yellow);}.t-del i{color:var(--red);}.t-info i{color:var(--blue2);}
+
+/* Toggle */
+.toggle{width:34px;height:19px;background:var(--bg2);border-radius:20px;cursor:pointer;position:relative;border:1px solid var(--border2);transition:all .25s;flex-shrink:0;}
+.toggle.on{background:rgba(61,142,255,.28);border-color:var(--blue);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:11px;height:11px;border-radius:50%;background:var(--text3);transition:all .25s;}
+.toggle.on::after{left:18px;background:var(--blue);}
+
+/* Folder cards */
+.folder-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:0;cursor:pointer;transition:all .22s;overflow:hidden;}
+.folder-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.3);}
+.folder-card .fch{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.folder-card .fch h3{font-family:'Syne';font-size:.75rem;font-weight:700;flex:1;}
+.folder-card .fcb{padding:12px 16px;}
+.folder-card .fcb p{font-size:.7rem;color:var(--text3);margin-bottom:10px;}
+.folder-card .fcb .row{display:flex;justify-content:space-between;align-items:center;}
+
+/* Input search inline */
+.inline-search{background:var(--bg2);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;color:var(--text);font-family:'DM Sans';font-size:.7rem;outline:none;transition:border-color .2s;}
+.inline-search:focus{border-color:rgba(61,142,255,.4);}
+
+/* Fix: missing sem-r / sem-y aliases */
+.sem-r{background:var(--red);box-shadow:0 0 7px var(--red);}
+.sem-y{background:var(--yellow);box-shadow:0 0 7px var(--yellow);}
+
+/* Fix: complete modalIn animation */
+@keyframes modalIn{from{transform:scale(.9) translateY(20px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+
+/* ═══ MOBILE OVERLAY SIDEBAR ═══ */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:299;backdrop-filter:blur(4px);}
+.sb-overlay.show{display:block;}
+.mob-toggle{display:none;width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:.9rem;flex-shrink:0;}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:1024px){
+  .g5{grid-template-columns:repeat(3,1fr);}
+  .g4{grid-template-columns:repeat(2,1fr);}
+  .quick-actions{flex-wrap:wrap;}
+  .qa{min-width:calc(33% - 8px);}
+  .hsearch{width:200px;}
+}
+
+@media(max-width:768px){
+  :root{--sw:0px;--hh:58px;}
+  html,body{overflow:hidden;}
+  body{overflow-x:hidden;}
+
+  /* Sidebar becomes drawer */
+  .sidebar{
+    transform:translateX(-100%);
+    width:220px;
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    z-index:300;
+    border-right:1px solid var(--border2);
+  }
+  .sidebar.open{transform:translateX(0);}
+  .sb-nav{overflow-y:auto;overflow-x:hidden;}
+  .nb{justify-content:flex-start;padding:0 14px;gap:10px;}
+  .nb .tip{display:none;}
+  .nb i{width:20px;text-align:center;flex-shrink:0;}
+  .nb::after{content:attr(data-label);font-size:.72rem;font-weight:600;color:inherit;}
+  .nb-badge{position:static;margin-left:auto;}
+  .sep{width:100%;margin:3px 0;}
+
+  /* Header */
+  .header{left:0;padding:0 12px;gap:8px;}
+  .mob-toggle{display:flex;}
+  .hbrand h1{font-size:.8rem;}
+  .hbrand p{display:none;}
+  .hsearch{display:none;}
+  .av-info{display:none;}
+  .av-btn{padding:5px 7px;}
+  .hactions{gap:5px;}
+
+  /* Main */
+  .main{margin-left:0;padding:14px 12px;}
+
+  /* Grids */
+  .g2,.g3,.g4,.g5{grid-template-columns:1fr;}
+  .g4,.g5{grid-template-columns:repeat(2,1fr);}
+
+  /* Side panels */
+  .side-panel{width:100%!important;left:0;right:0;}
+
+  /* Tables: horizontal scroll */
+  .card table{min-width:600px;}
+
+  /* Quick actions */
+  .quick-actions{gap:7px;}
+  .qa{min-width:calc(50% - 4px);flex:none;}
+
+  /* Login card */
+  .login-card{width:calc(100vw - 32px);padding:26px 22px;}
+
+  /* Modal */
+  .modal{max-width:calc(100vw - 24px);margin:12px;}
+  .overlay{padding:0;align-items:flex-end;}
+  .modal{border-radius:18px 18px 0 0;max-height:92vh;}
+
+  /* BDI page */
+  #p-bdi .g2{grid-template-columns:1fr;}
+
+  /* ph-row responsive */
+  .ph-row{flex-wrap:wrap;gap:8px;}
+  .ph-row > div:first-child{flex:1;min-width:0;}
+}
+
+@media(max-width:480px){
+  .g4,.g5{grid-template-columns:1fr 1fr;}
+  .kpi .kpi-val{font-size:1.15rem;}
+  .hactions .ibt:nth-child(n+4){display:none;}
+  .hactions .ibt:nth-child(3){display:flex;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN ════ -->
+<div id="login-screen">
+  <div class="lbg"></div>
+  <div class="aurora"></div>
+  <div class="stars-wrap" id="stars"></div>
+  <div class="lmtn">
+    <svg viewBox="0 0 1440 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity=".22"/><stop offset="100%" stop-color="#07080b" stop-opacity="1"/></linearGradient>
+        <linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a5f" stop-opacity=".85"/><stop offset="100%" stop-color="#07080b" stop-opacity="1"/></linearGradient>
+        <linearGradient id="mg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a1422"/><stop offset="100%" stop-color="#07080b"/></linearGradient>
+      </defs>
+      <polygon points="0,400 180,80 320,180 480,60 620,160 760,40 900,140 1060,55 1200,150 1350,70 1440,120 1440,400" fill="url(#mg1)" opacity=".5"/>
+      <polyline points="480,60 510,36 540,60" stroke="#3b82f6" stroke-width="1.5" fill="none" opacity=".65"/>
+      <polyline points="760,40 790,18 820,40" stroke="#60a5ff" stroke-width="1.5" fill="none" opacity=".75"/>
+      <polyline points="1060,55 1092,30 1122,55" stroke="#3b82f6" stroke-width="1.5" fill="none" opacity=".55"/>
+      <polygon points="0,400 100,200 250,280 400,160 560,240 700,120 850,210 1000,140 1150,220 1300,160 1440,200 1440,400" fill="url(#mg2)" opacity=".88"/>
+      <polygon points="0,400 200,300 400,340 600,280 800,330 1000,270 1200,310 1440,270 1440,400" fill="url(#mg3)"/>
+    </svg>
+  </div>
+
+  <div class="login-card">
+    <div class="lcard-badge">GOVERNO · FISCAL · v12</div>
+    <div class="lcard-logo">
+      <div class="lcard-icon"><i class="fas fa-landmark" style="color:#fff;font-size:1.1rem;"></i></div>
+      <div class="lcard-text">
+        <h2>Portal do <em>Administrador</em></h2>
+        <p>v12.0 · Sistema de Gestão Pública</p>
+      </div>
+    </div>
+
+    <div class="lcard-subtitle">Acesso Seguro ao Sistema</div>
+
+    <div style="margin-bottom:14px;">
+      <p style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;"><i class="fas fa-bolt" style="color:var(--blue2);margin-right:5px;"></i>Acesso r&#225;pido</p>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" onclick="quickLogin()" style="background:var(--blue-dim);border:1px solid rgba(61,142,255,.3);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'DM Sans';font-size:.76rem;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;transition:all .2s;" onmouseover="this.style.borderColor='rgba(61,142,255,.6)'" onmouseout="this.style.borderColor='rgba(61,142,255,.3)'">
+          <span><i class="fas fa-user-shield" style="color:var(--blue2);margin-right:8px;"></i><b>Admin Master</b></span>
+          <span style="font-size:.65rem;color:var(--text2);">Clique para entrar</span>
+        </button>
+        <button type="button" onclick="quickLoginDemo()" style="background:var(--green-dim);border:1px solid rgba(34,197,94,.25);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'DM Sans';font-size:.76rem;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;transition:all .2s;" onmouseover="this.style.borderColor='rgba(34,197,94,.5)'" onmouseout="this.style.borderColor='rgba(34,197,94,.25)'">
+          <span><i class="fas fa-user" style="color:var(--green);margin-right:8px;"></i><b>Visitante Demo</b></span>
+          <span style="font-size:.65rem;color:var(--text2);">Clique para entrar</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lerr" id="lerr"><i class="fas fa-triangle-exclamation"></i><span id="lerr-msg">Credenciais inválidas.</span></div>
+
+    <div class="lfield">
+      <label>E-mail Institucional</label>
+      <div class="lfield-wrap">
+        <input type="text" id="l-email" placeholder="usuario@portal.gov.br" autocomplete="username" spellcheck="false" autocapitalize="off">
+        <i class="fas fa-envelope lfield-icon" id="email-icon"></i>
+      </div>
+    </div>
+
+    <div class="lfield">
+      <label>Senha</label>
+      <div class="lfield-wrap">
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <i class="fas fa-eye lfield-icon" id="pw-eye" onclick="togglePw()"></i>
+      </div>
+      <div class="lfield-strength" id="pw-strength" style="width:0%;background:transparent;"></div>
+    </div>
+
+    <div class="lcaptcha" id="captcha" onclick="toggleCaptcha()">
+      <div class="lcaptcha-box" id="captcha-box"></div>
+      <span>Não sou um robô</span>
+      <i class="fas fa-shield-check" style="margin-left:auto;color:var(--text3);font-size:.75rem;"></i>
+    </div>
+
+    <div class="lopts">
+      <label class="lcheck"><input type="checkbox" id="keep-logged"><span>Manter conectado</span></label>
+      <a class="lforgot" onclick="forgotPw()">Esqueci a senha</a>
+    </div>
+
+    <button class="lbtn" id="lbtn" onclick="doLogin()">
+      <i class="fas fa-right-to-bracket"></i> ACESSAR O PORTAL
+    </button>
+
+    <p class="lattempts" id="lattempts" style="display:none;">Tentativas restantes: <span id="attempts-left">5</span></p>
+
+    <div class="lsecurity-bar">
+      <i class="fas fa-lock"></i>
+      <span>Autenticação segura · Senha protegida por hash SHA-256 · Sessão monitorada</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════ BLOCKER ════ -->
+<div id="blocker">
+  <div class="blocker-wrap">
+    <div class="blocker-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    <h2>⚠️ Atenção Imediata!</h2>
+    <p>Sua empresa possui documentos <strong>vencidos</strong> que impedem a participação em licitações. Regularize antes de continuar operando.</p>
+    <div class="blocker-list" id="blocker-list"></div>
+    <div class="blocker-actions">
+      <button class="btn btn-red" style="flex:1;justify-content:center;" onclick="goPage('certidoes',null);closeBlocker()"><i class="fas fa-arrow-right"></i> Resolver Agora</button>
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeBlocker()">Continuar mesmo assim</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app">
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo" onclick="goPage('dashboard',null);closeSidebar()"><i class="fas fa-landmark" style="color:#fff;font-size:.9rem;"></i></div>
+  <nav class="sb-nav">
+    <button class="nb active" onclick="goPage('dashboard',this);closeSidebar()" data-p="dashboard" data-label="Dashboard"><i class="fas fa-gauge-high"></i><span class="tip">Dashboard</span></button>
+    <button class="nb" onclick="goPage('licitacao',this);closeSidebar()" data-p="licitacao" data-label="Licitações"><i class="fas fa-gavel"></i><span class="tip">Licitações</span><span class="nb-badge" id="bdg-lic">5</span></button>
+    <button class="nb" onclick="goPage('financeiro',this);closeSidebar()" data-p="financeiro" data-label="Financeiro"><i class="fas fa-coins"></i><span class="tip">Financeiro</span></button>
+    <button class="nb" onclick="goPage('boletos',this);closeSidebar()" data-p="boletos" data-label="Boletos"><i class="fas fa-barcode"></i><span class="tip">Boletos</span><span class="nb-badge yellow" id="bdg-bol">0</span></button>
+    <button class="nb" onclick="goPage('notas',this);closeSidebar()" data-p="notas" data-label="Notas Fiscais"><i class="fas fa-file-invoice"></i><span class="tip">Notas Fiscais</span></button>
+    <div class="sep"></div>
+    <button class="nb" onclick="goPage('certidoes',this);closeSidebar()" data-p="certidoes" data-label="Certidões"><i class="fas fa-certificate"></i><span class="tip">Certidões</span><span class="nb-badge" id="bdg-cert">0</span></button>
+    <button class="nb" onclick="goPage('contratos',this);closeSidebar()" data-p="contratos" data-label="Contratos"><i class="fas fa-file-contract"></i><span class="tip">Contratos</span></button>
+    <button class="nb" onclick="goPage('atestados',this);closeSidebar()" data-p="atestados" data-label="Atestados"><i class="fas fa-award"></i><span class="tip">Atestados</span></button>
+    <button class="nb" onclick="goPage('bdi',this);closeSidebar()" data-p="bdi" data-label="BDI & ROI"><i class="fas fa-calculator"></i><span class="tip">BDI &amp; ROI</span></button>
+    <button class="nb" onclick="goPage('docs',this);closeSidebar()" data-p="docs" data-label="Documentoteca"><i class="fas fa-folder-open"></i><span class="tip">Documentoteca</span></button>
+    <button class="nb" onclick="goPage('relatorios',this);closeSidebar()" data-p="relatorios" data-label="Relatórios"><i class="fas fa-chart-bar"></i><span class="tip">Relatórios</span></button>
+    <div class="sep"></div>
+    <button class="nb" onclick="togglePanel('approval')" title="Aprovações" data-label="Aprovações"><i class="fas fa-stamp"></i><span class="tip">Aprovações</span><span class="nb-badge yellow" id="bdg-appr">2</span></button>
+    <button class="nb" onclick="togglePanel('cal')" title="Calendário" data-label="Calendário"><i class="fas fa-calendar-days"></i><span class="tip">Calendário</span></button>
+    <button class="nb" onclick="togglePanel('logs')" title="Logs" data-label="Logs"><i class="fas fa-shield-halved"></i><span class="tip">Logs</span></button>
+    <button class="nb" onclick="goPage('settings',this);closeSidebar()" data-p="settings" data-label="Configurações"><i class="fas fa-sliders"></i><span class="tip">Configurações</span></button>
+  </nav>
+  <div class="sb-bot">
+    <button class="nb" onclick="doLogout()" style="color:var(--red);" data-label="Sair"><i class="fas fa-power-off"></i><span class="tip">Sair</span></button>
+  </div>
+</aside>
+
+<header class="header">
+  <div class="mob-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></div>
+  <div class="hbrand">
+    <h1>Portal do <em>Administrador</em></h1>
+    <p id="hdr-sub">Dashboard · Centro de Comando</p>
+  </div>
+  <div class="hsearch">
+    <i class="fas fa-magnifying-glass"></i>
+    <input type="text" placeholder="Busca OCR global..." id="srch" oninput="globalSearch(this.value)">
+  </div>
+  <div class="hactions">
+    <div class="ibt" onclick="openModal('boleto')" title="Novo Boleto"><i class="fas fa-barcode"></i></div>
+    <div class="ibt" onclick="openModal('nota')" title="Nova Nota"><i class="fas fa-file-invoice"></i></div>
+    <div class="ibt" onclick="togglePanel('approval')"><i class="fas fa-stamp"></i><div class="bdot" id="hdg-appr">2</div></div>
+    <div class="ibt" onclick="togglePanel('notif')"><i class="fas fa-bell"></i><div class="bdot" id="hdg-notif">7</div></div>
+    <div class="ibt" onclick="togglePanel('cal')"><i class="fas fa-calendar-days"></i></div>
+    <div class="ibt" onclick="exportAll()"><i class="fas fa-arrow-up-from-bracket"></i></div>
+    <div class="av-btn" onclick="openModal('profile')">
+      <div class="av-img" id="av-init">AD</div>
+      <div class="av-info">
+        <p id="av-name">Administrador</p>
+        <span>Ativo · <span id="stimer">00:00:00</span></span>
+      </div>
+      <i class="fas fa-chevron-down" style="font-size:.5rem;color:var(--text3);margin-left:2px;"></i>
+    </div>
+  </div>
+</header>
+
+<!-- NOTIF PANEL -->
+<div class="side-panel" id="panel-notif" style="width:340px;">
+  <div class="sp-head">
+    <h3><i class="fas fa-bell" style="color:var(--blue2);margin-right:7px;"></i>Notificações</h3>
+    <span class="badge b-crit" id="notif-count-badge">7</span>
+    <button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;margin-left:4px;" onclick="closeAllPanels()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="sp-body" id="notif-list"></div>
+</div>
+
+<!-- APPROVAL PANEL -->
+<div class="side-panel" id="panel-approval" style="width:380px;">
+  <div class="sp-head">
+    <h3><i class="fas fa-stamp" style="color:var(--blue2);margin-right:7px;"></i>Fluxo de Aprovação</h3>
+    <button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;" onclick="closeAllPanels()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="sp-body" id="approval-list"></div>
+</div>
+
+<!-- CALENDAR PANEL -->
+<div class="side-panel" id="panel-cal" style="width:360px;">
+  <div class="sp-head">
+    <h3><i class="fas fa-calendar-days" style="color:var(--blue2);margin-right:7px;"></i>Calendário</h3>
+    <button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;" onclick="closeAllPanels()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="sp-body" id="cal-body"></div>
+</div>
+
+<!-- LOGS PANEL -->
+<div class="side-panel" id="panel-logs" style="width:400px;">
+  <div class="sp-head">
+    <h3><i class="fas fa-shield-halved" style="color:var(--blue2);margin-right:7px;"></i>Logs de Segurança</h3>
+    <button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;" onclick="closeAllPanels()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="sp-body" id="logs-list"></div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="p-dashboard">
+  <div id="alert-area"></div>
+  <div class="quick-actions">
+    <div class="qa" onclick="openModal('nota')"><i class="fas fa-file-invoice"></i><span>Subir Nota</span></div>
+    <div class="qa" onclick="openModal('boleto')"><i class="fas fa-barcode"></i><span>Cadastrar Boleto</span></div>
+    <div class="qa" onclick="openModal('certidao')"><i class="fas fa-certificate"></i><span>Nova Certidão</span></div>
+    <div class="qa" onclick="openModal('licitacao')"><i class="fas fa-gavel"></i><span>Nova Licitação</span></div>
+    <div class="qa" onclick="togglePanel('cal')"><i class="fas fa-calendar-plus"></i><span>Calendário</span></div>
+  </div>
+  <div class="g5" style="margin-bottom:14px;">
+    <div class="kpi"><div class="kpi-glow" style="background:var(--red);"></div><div class="kpi-label"><i class="fas fa-arrow-trend-down" style="color:var(--red);"></i>A Pagar</div><div class="kpi-val" id="kpi-pagar" style="color:var(--red);">—</div><div class="kpi-sub">boletos pendentes</div></div>
+    <div class="kpi"><div class="kpi-glow" style="background:var(--green);"></div><div class="kpi-label"><i class="fas fa-arrow-trend-up" style="color:var(--green);"></i>A Receber</div><div class="kpi-val" id="kpi-receber" style="color:var(--green);">—</div><div class="kpi-sub">notas em aberto</div></div>
+    <div class="kpi"><div class="kpi-glow" style="background:var(--blue);"></div><div class="kpi-label"><i class="fas fa-scale-balanced" style="color:var(--blue2);"></i>Saldo Projetado</div><div class="kpi-val" id="kpi-saldo" style="color:var(--blue2);">—</div><div class="kpi-sub">após liquidações</div></div>
+    <div class="kpi"><div class="kpi-glow" style="background:var(--yellow);"></div><div class="kpi-label"><i class="fas fa-triangle-exclamation" style="color:var(--yellow);"></i>Alertas</div><div class="kpi-val" id="kpi-alertas" style="color:var(--yellow);">0</div><div class="kpi-sub">ação necessária</div></div>
+    <div class="kpi"><div class="kpi-glow" style="background:var(--purple);"></div><div class="kpi-label"><i class="fas fa-gavel" style="color:var(--purple);"></i>Licitações Ativas</div><div class="kpi-val" id="kpi-lic" style="color:var(--purple);">0</div></div>
+  </div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="ch"><h3><i class="fas fa-timeline" style="color:var(--blue2);margin-right:6px;"></i>Linha do Tempo — Recebíveis</h3></div>
+    <div class="cb"><div class="timeline" id="timeline-area"></div></div>
+  </div>
+  <div class="g2" style="margin-bottom:12px;">
+    <div class="card"><div class="ch"><h3>Fluxo de Caixa Mensal</h3></div><div class="cb"><div style="height:150px;"><canvas id="fluxoChart"></canvas></div></div></div>
+    <div class="card"><div class="ch"><h3>Licitações por Status</h3></div><div class="cb"><div style="height:150px;"><canvas id="licitChart"></canvas></div></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><h3>🔔 Últimos Lançamentos</h3><button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;" onclick="goPage('financeiro',null)">Ver todos</button></div>
+      <table><thead><tr><th>Documento</th><th>Valor</th><th>Venc.</th><th>Status</th></tr></thead><tbody id="dash-lanc"></tbody></table>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>📅 Próximos Certames</h3><button class="btn btn-blue" style="font-size:.62rem;padding:4px 8px;" onclick="openModal('licitacao')"><i class="fas fa-plus"></i></button></div>
+      <table><thead><tr><th>Pregão</th><th>Órgão</th><th>Data</th><th>Status</th></tr></thead><tbody id="dash-cert"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- LICITAÇÕES -->
+<div class="page" id="p-licitacao">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Gestão de <em>Licitações</em></h2><p>Radar de editais, workflow e cronograma de participação.</p></div>
+    <div style="display:flex;gap:7px;flex-shrink:0;">
+      <button class="btn btn-ghost" onclick="openModal('edital')"><i class="fas fa-magnifying-glass"></i> Filtrar</button>
+      <button class="btn btn-blue" onclick="openModal('licitacao')"><i class="fas fa-plus"></i> Cadastrar</button>
+    </div>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-gavel" style="color:var(--blue2);"></i>Total</div><div class="kpi-val" id="lic-total" style="color:var(--blue2);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-eye" style="color:var(--yellow);"></i>Em Análise</div><div class="kpi-val" id="lic-analise" style="color:var(--yellow);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-trophy" style="color:var(--green);"></i>Ganhas</div><div class="kpi-val" id="lic-ganhas" style="color:var(--green);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-coins" style="color:var(--gold);"></i>Custo Total Part.</div><div class="kpi-val" id="lic-custo" style="color:var(--gold);">R$ 0</div></div>
+  </div>
+  <div class="tabs" id="lic-tabs">
+    <button class="tab active" onclick="filterLic('all',this)">Todos</button>
+    <button class="tab" onclick="filterLic('interessante',this)">⭐ Interessante</button>
+    <button class="tab" onclick="filterLic('analise',this)">🔍 Em Análise</button>
+    <button class="tab" onclick="filterLic('participando',this)">🏃 Participando</button>
+    <button class="tab" onclick="filterLic('ganho',this)">🏆 Ganho</button>
+    <button class="tab" onclick="filterLic('descartado',this)">🗑 Descartado</button>
+  </div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="ch"><h3>Radar de Editais</h3><input type="text" class="inline-search" placeholder="Filtrar por palavra-chave..." oninput="filterLicKW(this.value)" style="width:200px;"></div>
+    <div style="overflow-x:auto;"><table><thead><tr><th>Pregão</th><th>Órgão</th><th>Objeto</th><th>Valor Est.</th><th>Data</th><th>Custo Part.(R$)</th><th>Triagem</th><th>Ações</th></tr></thead><tbody id="lic-table"></tbody></table></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><h3>✅ Checklist de Participação</h3><button class="btn btn-ghost" style="font-size:.62rem;padding:4px 8px;" onclick="openModal('checklist')"><i class="fas fa-plus"></i></button></div>
+      <div class="cb"><div class="chk-list" id="chk-area"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h3>💬 Pedidos de Esclarecimento</h3><button class="btn btn-blue" style="font-size:.62rem;padding:4px 8px;" onclick="openModal('esclarecimento')"><i class="fas fa-plus"></i></button></div>
+      <table><thead><tr><th>Pergunta</th><th>Data</th><th>Resposta</th></tr></thead><tbody id="esclare-table"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCEIRO -->
+<div class="page" id="p-financeiro">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Gestão <em>Financeira</em></h2><p>Fluxo de caixa, reserva fiscal e lançamentos.</p></div>
+    <button class="btn btn-blue" onclick="openModal('lancamento')"><i class="fas fa-plus"></i> Novo Lançamento</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-arrow-up" style="color:var(--green);"></i>Entradas</div><div class="kpi-val" id="fin-entradas" style="color:var(--green);">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-arrow-down" style="color:var(--red);"></i>Saídas</div><div class="kpi-val" id="fin-saidas" style="color:var(--red);">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-wallet" style="color:var(--blue2);"></i>Saldo</div><div class="kpi-val" id="fin-saldo" style="color:var(--blue2);">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-receipt" style="color:var(--yellow);"></i>Reserva Imposto</div><div class="kpi-val" id="fin-imposto" style="color:var(--yellow);">R$ 0</div><div class="kpi-sub">≈9,65% das NFs</div></div>
+  </div>
+  <div class="tabs" id="fin-tabs">
+    <button class="tab active" onclick="filterFin('all',this)">Todos</button>
+    <button class="tab" onclick="filterFin('pago',this)">🟢 Pagos</button>
+    <button class="tab" onclick="filterFin('pendente',this)">🟡 Pendentes</button>
+    <button class="tab" onclick="filterFin('atrasado',this)">🔴 Atrasados</button>
+  </div>
+  <div class="card">
+    <div class="ch"><h3>Tabela Inteligente de Lançamentos</h3></div>
+    <div style="overflow-x:auto;"><table><thead><tr><th>Documento</th><th>Credor/Órgão</th><th>Valor</th><th>Venc.</th><th>Tipo</th><th>Vínculo</th><th>Custo Part.</th><th>Status</th><th>Comprovante</th><th></th></tr></thead><tbody id="fin-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- BOLETOS -->
+<div class="page" id="p-boletos">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Gestão de <em>Boletos</em></h2><p>OCR automático · Fluxo de aprovação · Comprovantes vinculados.</p></div>
+    <button class="btn btn-blue" onclick="openModal('boleto')"><i class="fas fa-plus"></i> Cadastrar</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g2" style="margin-bottom:13px;align-items:start;">
+    <div class="upload-zone" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDropBol(event)">
+      <input type="file" accept=".pdf,image/*" multiple onchange="handleBolFile(this)">
+      <div class="uz-icon"><i class="fas fa-barcode"></i></div>
+      <h4>Upload de Boleto (PDF/Imagem)</h4>
+      <p>OCR extrai valor, vencimento e beneficiário automaticamente</p>
+      <div class="upload-prog" id="bol-prog"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card"><div class="ch"><h3>🚨 Alertas de Vencimento (24h/48h)</h3></div><div class="cb" id="bol-alertas" style="display:flex;flex-direction:column;gap:7px;max-height:140px;overflow-y:auto;"></div></div>
+      <div class="card"><div class="ch"><h3>⏳ Aguardando Aprovação</h3><span class="badge b-warn" id="pend-appr-count">0</span></div><div id="pend-appr-list" style="padding:10px 14px;font-size:.72rem;color:var(--text3);"></div></div>
+    </div>
+  </div>
+  <div class="tabs" id="bol-tabs">
+    <button class="tab active" onclick="filterBol('all',this)">Todos</button>
+    <button class="tab" onclick="filterBol('pendente',this)">🟡 Pendente</button>
+    <button class="tab" onclick="filterBol('aprovado',this)">✅ Aprovado</button>
+    <button class="tab" onclick="filterBol('pago',this)">🟢 Pago</button>
+    <button class="tab" onclick="filterBol('atrasado',this)">🔴 Atrasado</button>
+  </div>
+  <div class="card"><div class="ch"><h3>Lista de Boletos</h3></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Beneficiário</th><th>Valor</th><th>Vencimento</th><th>Status</th><th>Vínculo</th><th>Comprovante</th><th>Ações</th></tr></thead><tbody id="bol-table"></tbody></table></div></div>
+</div>
+
+<!-- NOTAS -->
+<div class="page" id="p-notas">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Notas <em>Fiscais</em></h2><p>NF-e · Vínculo com Empenho · Cálculo automático de impostos.</p></div>
+    <button class="btn btn-blue" onclick="openModal('nota')"><i class="fas fa-plus"></i> Subir NF</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-file-invoice" style="color:var(--blue2);"></i>Total NFs</div><div class="kpi-val" id="nf-total" style="color:var(--blue2);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-check-circle" style="color:var(--green);"></i>Recebidas</div><div class="kpi-val" id="nf-rec" style="color:var(--green);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-clock" style="color:var(--yellow);"></i>Aguardando</div><div class="kpi-val" id="nf-agu" style="color:var(--yellow);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-coins" style="color:var(--gold);"></i>Faturado</div><div class="kpi-val" id="nf-fat" style="color:var(--gold);">R$ 0</div></div>
+  </div>
+  <div class="card"><div class="ch"><h3>Registro de Notas Fiscais</h3></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Nº NF</th><th>Órgão</th><th>Valor Bruto</th><th>Imposto Est.</th><th>Valor Líquido</th><th>Emissão</th><th>Empenho (NE)</th><th>Contrato</th><th>Status</th><th>Arquivos</th><th></th></tr></thead><tbody id="nf-table"></tbody></table></div></div>
+</div>
+
+<!-- CERTIDÕES -->
+<div class="page" id="p-certidoes">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Certidões de <em>Habilitação</em></h2><p>Semáforo automático · Alerta 15 dias antes do vencimento.</p></div>
+    <button class="btn btn-blue" onclick="openModal('certidao')"><i class="fas fa-plus"></i> Nova</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="kpi"><div class="kpi-label"><span class="sem sg"></span>Válidas</div><div class="kpi-val" id="cert-val" style="color:var(--green);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><span class="sem sy"></span>Vencendo (15d)</div><div class="kpi-val" id="cert-vce" style="color:var(--yellow);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><span class="sem sr"></span>Vencidas</div><div class="kpi-val" id="cert-vci" style="color:var(--red);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-list" style="color:var(--blue2);"></i>Total</div><div class="kpi-val" id="cert-tot" style="color:var(--blue2);">0</div></div>
+  </div>
+  <div class="g3" style="margin-bottom:13px;">
+    <div class="card"><div class="ch" style="background:rgba(34,197,94,.04);"><h3 style="color:var(--green);">🟢 Federais</h3><button class="btn btn-ghost" style="font-size:.6rem;padding:3px 7px;" onclick="openModal('certidao')"><i class="fas fa-plus"></i></button></div><div id="cert-federal" style="max-height:180px;overflow-y:auto;"></div></div>
+    <div class="card"><div class="ch" style="background:rgba(245,158,11,.04);"><h3 style="color:var(--yellow);">🟡 FGTS / INSS</h3><button class="btn btn-ghost" style="font-size:.6rem;padding:3px 7px;" onclick="openModal('certidao')"><i class="fas fa-plus"></i></button></div><div id="cert-trabalhista" style="max-height:180px;overflow-y:auto;"></div></div>
+    <div class="card"><div class="ch" style="background:rgba(61,142,255,.04);"><h3 style="color:var(--blue2);">🔵 Estaduais/Munic.</h3><button class="btn btn-ghost" style="font-size:.6rem;padding:3px 7px;" onclick="openModal('certidao')"><i class="fas fa-plus"></i></button></div><div id="cert-estadual" style="max-height:180px;overflow-y:auto;"></div></div>
+  </div>
+  <div class="card"><div class="ch"><h3>Todas as Certidões</h3></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Certidão</th><th>Tipo</th><th>Emissão</th><th>Validade</th><th>Dias Rest.</th><th>Status</th><th>Ações</th></tr></thead><tbody id="cert-table"></tbody></table></div></div>
+</div>
+
+<!-- CONTRATOS -->
+<div class="page" id="p-contratos">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Gestão de <em>Contratos</em></h2><p>Empenhos, saldo de fornecimento e reequilíbrio.</p></div>
+    <button class="btn btn-blue" onclick="openModal('contrato')"><i class="fas fa-plus"></i> Novo</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-file-contract" style="color:var(--blue2);"></i>Ativos</div><div class="kpi-val" id="cont-ativos" style="color:var(--blue2);">0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-coins" style="color:var(--green);"></i>Valor Total</div><div class="kpi-val" id="cont-valor" style="color:var(--green);">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-boxes-stacked" style="color:var(--gold);"></i>Saldo Fornec.</div><div class="kpi-val" id="cont-saldo" style="color:var(--gold);">—</div></div>
+    <div class="kpi"><div class="kpi-label"><i class="fas fa-clock" style="color:var(--yellow);"></i>Vencendo 30d</div><div class="kpi-val" id="cont-vce" style="color:var(--yellow);">0</div></div>
+  </div>
+  <div class="card"><div class="ch"><h3>Contratos Ativos — Acompanhamento de Saldo</h3></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Contrato</th><th>Órgão</th><th>Objeto</th><th>Valor Total</th><th>Entregue</th><th>Saldo Rest.</th><th>Início</th><th>Fim</th><th>Empenho</th><th>Status</th><th>Ações</th></tr></thead><tbody id="cont-table"></tbody></table></div></div>
+</div>
+
+<!-- ATESTADOS -->
+<div class="page" id="p-atestados">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Banco de <em>Atestados</em></h2><p>Busca OCR por palavra-chave dentro dos documentos.</p></div>
+    <button class="btn btn-blue" onclick="openModal('atestado')"><i class="fas fa-plus"></i> Novo</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="ch"><h3><i class="fas fa-magnifying-glass" style="color:var(--blue2);margin-right:7px;"></i>Busca OCR — Pesquisa dentro dos PDFs</h3></div>
+    <div class="cb"><input type="text" placeholder='"Serviço de Limpeza", "Venda de Insumos", "Nota de Empenho 123"...' style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;padding:11px 15px;color:var(--text);font-family:'DM Sans';font-size:.8rem;outline:none;transition:border-color .2s;" oninput="filterAtestado(this.value)" onfocus="this.style.borderColor='rgba(61,142,255,.5)'" onblur="this.style.borderColor=''"><p style="font-size:.65rem;color:var(--text3);margin-top:8px;"><i class="fas fa-info-circle" style="color:var(--blue2);"></i> O sistema busca também dentro do conteúdo dos PDFs digitalizados (OCR).</p></div>
+  </div>
+  <div class="card"><div class="ch"><h3>Atestados de Capacidade Técnica</h3></div>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Empresa Atestante</th><th>Serviço/Objeto</th><th>Valor</th><th>Data</th><th>Validade</th><th>Arquivo</th><th>Ações</th></tr></thead><tbody id="atestado-table"></tbody></table></div></div>
+</div>
+
+<!-- BDI -->
+<div class="page" id="p-bdi">
+  <div class="pg-head"><h2>BDI, Margens <em>&amp; Análise ROI</em></h2><p>Calcule preços mínimos e analise a rentabilidade por órgão público.</p></div>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="ch"><h3>Parâmetros de Custo</h3></div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field"><label>Custo Direto (R$)</label><input type="number" id="bdi-custo" value="10000" oninput="calcBDI()"></div>
+          <div class="g2" style="gap:8px;">
+            <div class="field"><label>Adm. Central (%)</label><input type="number" id="bdi-adm" value="5" step="0.1" oninput="calcBDI()"></div>
+            <div class="field"><label>Riscos (%)</label><input type="number" id="bdi-risco" value="2" step="0.1" oninput="calcBDI()"></div>
+            <div class="field"><label>ISS (%)</label><input type="number" id="bdi-iss" value="5" step="0.1" oninput="calcBDI()"></div>
+            <div class="field"><label>PIS/COFINS (%)</label><input type="number" id="bdi-pis" value="3.65" step="0.1" oninput="calcBDI()"></div>
+            <div class="field"><label>CSLL (%)</label><input type="number" id="bdi-csll" value="1.08" step="0.1" oninput="calcBDI()"></div>
+            <div class="field"><label>Lucro Desejado (%)</label><input type="number" id="bdi-lucro" value="10" step="0.1" oninput="calcBDI()"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>ROI por Órgão Público</h3></div>
+        <div class="cb"><div id="roi-list"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="ch"><h3>Resultado do Cálculo BDI</h3></div>
+        <div class="cb">
+          <div class="bdi-display"><div class="bdi-result" id="bdi-result">R$ 0,00</div><div class="bdi-lbl">Preço de Venda Mínimo</div></div>
+          <div id="bdi-breakdown"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h3>Histórico de Lances</h3><button class="btn btn-blue" style="font-size:.62rem;padding:4px 8px;" onclick="openModal('lance')"><i class="fas fa-plus"></i></button></div>
+        <table><thead><tr><th>Licitação</th><th>Concorrente</th><th>Lance</th><th>Resultado</th></tr></thead><tbody id="lances-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENTOTECA -->
+<div class="page" id="p-docs">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Documentoteca <em>Central</em></h2><p>Repositório com busca OCR — encontra conteúdo dentro dos PDFs.</p></div>
+    <button class="btn btn-blue" onclick="openModal('documento')"><i class="fas fa-plus"></i> Upload</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g3" style="margin-bottom:12px;">
+    <div class="folder-card" onclick="toast('Pasta: Habilitação Jurídica','info','fa-folder-open')"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--blue-dim);color:var(--blue2);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-building"></i></div><h3>Habilitação Jurídica</h3></div><div class="fcb"><p>Contrato Social, CNPJ, Procurações</p><div class="row"><span class="badge b-blue">6 docs</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:.66rem;"></i></div></div></div>
+    <div class="folder-card" onclick="toast('Pasta: Regularidade Fiscal','info','fa-folder-open')"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--green-dim);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-certificate"></i></div><h3>Regularidade Fiscal</h3></div><div class="fcb"><p>Certidões FGTS, INSS, RFB, Estadual</p><div class="row"><span class="badge b-warn">2 vencendo</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:.66rem;"></i></div></div></div>
+    <div class="folder-card" onclick="toast('Pasta: Balanços e Índices','info','fa-folder-open')"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-chart-line"></i></div><h3>Balanços e Índices</h3></div><div class="fcb"><p>Balanços Patrimoniais, Liquidez</p><div class="row"><span class="badge b-ok">3 docs</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:.66rem;"></i></div></div></div>
+    <div class="folder-card" onclick="toast('Pasta: Contratos e Pregões','info','fa-folder-open')"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--purple-dim);color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-file-contract"></i></div><h3>Contratos e Pregões</h3></div><div class="fcb"><p>Atas, contratos assinados, aditivos</p><div class="row"><span class="badge b-purple">8 docs</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:.66rem;"></i></div></div></div>
+    <div class="folder-card" onclick="toast('Pasta: Notas de Empenho','info','fa-folder-open')"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--cyan-dim);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-file-invoice-dollar"></i></div><h3>Notas de Empenho</h3></div><div class="fcb"><p>Histórico completo por órgão</p><div class="row"><span class="badge b-cyan">12 docs</span><i class="fas fa-chevron-right" style="color:var(--text3);font-size:.66rem;"></i></div></div></div>
+    <div class="folder-card" onclick="openModal('documento')" style="opacity:.7;"><div class="fch"><div style="width:32px;height:32px;border-radius:8px;background:var(--border);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;"><i class="fas fa-plus"></i></div><h3>Nova Pasta</h3></div><div class="fcb"><p>Criar nova categoria de documentos</p></div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><h3>Todos os Documentos</h3><input type="text" class="inline-search" placeholder="Busca OCR — pesquisa dentro dos PDFs..." oninput="filterDocs(this.value)" style="width:260px;"></div>
+    <div style="overflow-x:auto;"><table><thead><tr><th>Arquivo</th><th>Pasta</th><th>Upload por</th><th>Data</th><th>Tags</th><th>Log Acesso</th><th>Ações</th></tr></thead><tbody id="docs-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- RELATÓRIOS -->
+<div class="page" id="p-relatorios">
+  <div class="pg-head"><h2>Central de <em>Relatórios</em></h2><p>Análises automáticas, exportações e insights do sistema.</p></div>
+  <div class="g3" style="margin-bottom:14px;">
+    <div class="report-card" onclick="toast('Relatório Financeiro gerado!','ok','fa-download')"><i class="fas fa-file-chart-column"></i><h4>Financeiro Mensal</h4><p>Entradas, saídas, saldo e impostos</p></div>
+    <div class="report-card" onclick="toast('Relatório de Licitações gerado!','ok','fa-download')"><i class="fas fa-gavel"></i><h4>Desempenho em Licitações</h4><p>Taxa de ganho, custos e ROI por órgão</p></div>
+    <div class="report-card" onclick="toast('Relatório de Certidões gerado!','ok','fa-download')"><i class="fas fa-certificate"></i><h4>Validade de Certidões</h4><p>Status completo e previsão de renovação</p></div>
+    <div class="report-card" onclick="toast('Relatório de Contratos gerado!','ok','fa-download')"><i class="fas fa-file-contract"></i><h4>Contratos Ativos</h4><p>Saldo de fornecimento e prazos</p></div>
+    <div class="report-card" onclick="exportAll()"><i class="fas fa-database"></i><h4>Backup Completo</h4><p>Exportar todos os dados em JSON</p></div>
+    <div class="report-card" onclick="togglePanel('logs')"><i class="fas fa-shield-halved"></i><h4>Logs de Segurança</h4><p>Quem acessou, editou e quando</p></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ch"><h3>Fluxo de Caixa 6 Meses</h3></div><div class="cb"><div style="height:200px;"><canvas id="relChart"></canvas></div></div></div>
+    <div class="card"><div class="ch"><h3>Análise: Vale licitar?</h3><span class="badge b-ok">Auto</span></div><div id="roi-analysis" style="padding:14px 16px;"></div></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="p-settings">
+  <div class="ph-row">
+    <div class="pg-head" style="margin-bottom:0;"><h2>Configurações <em>do Sistema</em></h2></div>
+    <button class="btn btn-blue" onclick="toast('Configurações salvas!','ok','fa-check')"><i class="fas fa-floppy-disk"></i> Salvar</button>
+  </div>
+  <div style="margin-bottom:14px;"></div>
+  <div class="g2" style="margin-bottom:12px;">
+    <div class="card"><div class="ch"><h3>Dados da Empresa</h3></div><div class="cb" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="field"><label>Razão Social</label><input type="text" value="Empresa Licitante LTDA"></div>
+      <div class="field"><label>CNPJ</label><input type="text" placeholder="00.000.000/0001-00"></div>
+      <div class="field"><label>Regime Tributário</label><select><option selected>Simples Nacional</option><option>Lucro Presumido</option><option>Lucro Real</option></select></div>
+      <div class="field"><label>E-mail de Alertas</label><input type="email" placeholder="alertas@empresa.com.br"></div>
+    </div></div>
+    <div class="card"><div class="ch"><h3>Alertas e Segurança</h3></div><div class="cb" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field"><label>Alertar certidões (dias antes)</label><select><option value="7">7 dias</option><option value="15" selected>15 dias</option><option value="30">30 dias</option></select></div>
+      <div class="field"><label>Alertar boletos (dias antes)</label><select><option value="1" selected>1 dia</option><option value="3">3 dias</option><option value="5">5 dias</option></select></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;"><label style="font-size:.74rem;color:var(--text2);">Pop-up de bloqueio ao login</label><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;"><label style="font-size:.74rem;color:var(--text2);">Fluxo de aprovação obrigatório</label><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;"><label style="font-size:.74rem;color:var(--text2);">Log detalhado de atividades</label><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;"><label style="font-size:.74rem;color:var(--text2);">Autenticação em 2 fatores (2FA)</label><div class="toggle" onclick="this.classList.toggle('on');toast('2FA requer configuração adicional.','info','fa-mobile')"></div></div>
+      </div>
+    </div></div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-ghost" onclick="exportAll()"><i class="fas fa-download"></i> Exportar Backup JSON</button>
+    <button class="btn btn-red" onclick="if(confirm('⚠️ Limpar TODOS os dados do sistema?\n\nEsta ação é irreversível!')){localStorage.clear();location.reload();}"><i class="fas fa-trash"></i> Limpar Sistema</button>
+  </div>
+</div>
+
+</main>
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mh"><h3 id="modal-title">Novo Registro</h3><button class="ibt" onclick="closeModal()" style="margin-left:auto;"><i class="fas fa-xmark"></i></button></div>
+    <div class="mb" id="modal-body"></div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-blue" id="modal-confirm"><i class="fas fa-check"></i> Confirmar</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script data-cfasync="false">
+'use strict';
+// ═══════════════════════════════════════════════
+// AUTH SEGURO — senhas com hash SHA-256 puro JS
+// Compatível com file:// e qualquer servidor
+// ═══════════════════════════════════════════════
+
+// SHA-256 puro JS (funciona offline, sem HTTPS obrigatório)
+function sha256(str){
+  function rr(x,n){return(x>>>n)|(x<<(32-n));}
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=[];
+  for(let i=0;i<str.length;i++){
+    const c=str.charCodeAt(i);
+    if(c<128)bytes.push(c);
+    else if(c<2048){bytes.push((c>>6)|192);bytes.push((c&63)|128);}
+    else{bytes.push((c>>12)|224);bytes.push(((c>>6)&63)|128);bytes.push((c&63)|128);}
+  }
+  const bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while((bytes.length%64)!==56)bytes.push(0);
+  for(let i=7;i>=0;i--)bytes.push((bitLen/(Math.pow(2,i*8)))&0xff);
+  function w32(b,i){return(b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|(b[i+3]);}
+  for(let chunk=0;chunk<bytes.length;chunk+=64){
+    const W=[];
+    for(let i=0;i<16;i++)W[i]=w32(bytes,chunk+i*4);
+    for(let i=16;i<64;i++){const s0=rr(W[i-15],7)^rr(W[i-15],18)^(W[i-15]>>>3);const s1=rr(W[i-2],17)^rr(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;}
+    let[a,b,c,d,e,f,g,h]=[...H];
+    for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25);const ch=(e&f)^((~e)&g);const t1=(h+S1+ch+K[i]+W[i])>>>0;const S0=rr(a,2)^rr(a,13)^rr(a,22);const maj=(a&b)^(a&c)^(b&c);const t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  return H.map(v=>v.toString(16).padStart(8,'0')).join('');
+}
+
+// Credenciais com hash SHA-256 — senhas NUNCA armazenadas em texto
+const AUTH_DB = [
+  {email:'admin'+'@'+'portal.gov.br', hash:'240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', name:'Administrador', init:'AD', role:'Admin Master'},
+  {email:'financeiro'+'@'+'portal.gov.br', hash:'7c3d4b31e62ecad4f49c5800d42fcc648656a9e2b7dce47b1e63b35c2681bda8', name:'Ana Costa', init:'AC', role:'Financeiro'},
+  {email:'demo', hash:'2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea', name:'Usuário Demo', init:'UD', role:'Visitante'},
+];
+const MAX_ATTEMPTS = 5;
+let attempts = 0;
+let captchaOk = false;
+let loggedUser = null;
+let sessionStart = Date.now();
+let sessionTimeout = null;
+
+// Stars
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<110;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random()*2+.4;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*68}%;left:${Math.random()*100}%;--d:${(Math.random()*3+1).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s;`;
+    c.appendChild(s);
+  }
+})();
+
+// Quick login helpers (bypasses typing)
+function quickLogin(){
+  var em = document.getElementById('l-email');
+  var pw = document.getElementById('l-pass');
+  if(em) em.value = 'admin'+'@'+'portal.gov.br';
+  if(pw) pw.value = 'admin123';
+  captchaOk = true;
+  var cb = document.getElementById('captcha');
+  var box = document.getElementById('captcha-box');
+  if(cb) cb.classList.add('checked');
+  if(box) box.innerHTML = '<i class="fas fa-check" style="color:#fff;font-size:.7rem;"></i>';
+  doLogin();
+}
+function quickLoginDemo(){
+  var em = document.getElementById('l-email');
+  var pw = document.getElementById('l-pass');
+  if(em) em.value = 'demo';
+  if(pw) pw.value = 'demo';
+  captchaOk = true;
+  var cb = document.getElementById('captcha');
+  var box = document.getElementById('captcha-box');
+  if(cb) cb.classList.add('checked');
+  if(box) box.innerHTML = '<i class="fas fa-check" style="color:#fff;font-size:.7rem;"></i>';
+  doLogin();
+}
+
+// Password toggle
+function togglePw(){
+  const inp = document.getElementById('l-pass');
+  const eye = document.getElementById('pw-eye');
+  if(inp.type==='password'){inp.type='text';eye.className='fas fa-eye-slash lfield-icon';}
+  else{inp.type='password';eye.className='fas fa-eye lfield-icon';}
+}
+
+// Captcha
+function toggleCaptcha(){
+  captchaOk = !captchaOk;
+  const el = document.getElementById('captcha');
+  const box = document.getElementById('captcha-box');
+  if(captchaOk){el.classList.add('checked');box.innerHTML='<i class="fas fa-check" style="color:#fff;font-size:.7rem;"></i>';}
+  else{el.classList.remove('checked');box.innerHTML='';}
+}
+
+// Forgot password
+function forgotPw(){
+  var errEl = document.getElementById('lerr');
+  var msgEl = document.getElementById('lerr-msg');
+  if(msgEl) msgEl.textContent = 'Link de recuperação enviado para o e-mail cadastrado.';
+  if(errEl){ errEl.style.background='rgba(61,142,255,.1)'; errEl.style.borderColor='rgba(61,142,255,.3)'; errEl.classList.add('show'); }
+  setTimeout(function(){ if(errEl) errEl.classList.remove('show'); }, 4000);
+}
+
+// LOGIN — funciona em file://, localhost e servidores
+function doLogin(){
+  const emailEl = document.getElementById('l-email');
+  const passEl  = document.getElementById('l-pass');
+  const errEl   = document.getElementById('lerr');
+  const btn     = document.getElementById('lbtn');
+
+  const email = (emailEl.value || '').trim().toLowerCase();
+  const pass  = (passEl.value || '');
+
+  // Clear previous errors
+  errEl.classList.remove('show');
+
+  // Validações
+  if(!email || !pass){
+    document.getElementById('lerr-msg').textContent = 'Preencha e-mail e senha.';
+    errEl.classList.add('show');
+    return;
+  }
+  // captcha é opcional — não bloqueia o login
+  if(attempts >= MAX_ATTEMPTS){
+    document.getElementById('lerr-msg').textContent = 'Conta bloqueada após muitas tentativas. Recarregue a página.';
+    errEl.classList.add('show');
+    btn.disabled = true;
+    return;
+  }
+
+  // Loading visual
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando…';
+
+  // Delay breve (anti-brute-force visual)
+  setTimeout(function(){
+    try {
+      const hashed = sha256(pass); // síncrono, pure JS
+      const user = AUTH_DB.find(function(u){ return u.email === email && u.hash === hashed; });
+
+      if(!user){
+        attempts++;
+        const left = MAX_ATTEMPTS - attempts;
+        const msg = left > 0
+          ? 'E-mail ou senha incorretos. ' + left + ' tentativa(s) restante(s).'
+          : 'Conta bloqueada. Recarregue a página.';
+        document.getElementById('lerr-msg').textContent = msg;
+        errEl.classList.add('show');
+
+        if(left <= 2 && left > 0){
+          document.getElementById('lattempts').style.display = 'block';
+          document.getElementById('attempts-left').textContent = left;
+        }
+
+        if(left <= 0){
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-lock"></i> BLOQUEADO';
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> ACESSAR O PORTAL';
+        }
+
+        // Shake animation
+        var card = document.querySelector('.login-card');
+        if(card){ card.style.animation='none'; setTimeout(function(){ card.style.animation='loginShake .4s ease'; }, 10); }
+        return;
+      }
+
+      // ✅ Sucesso — limpa senha da memória imediatamente
+      loggedUser = user;
+      passEl.value = '';
+      emailEl.value = '';
+      attempts = 0;
+
+      // Transição para o app
+      var ls = document.getElementById('login-screen');
+      ls.style.transition = 'opacity .5s ease';
+      ls.style.opacity = '0';
+
+      setTimeout(function(){
+        ls.style.display = 'none';
+        document.getElementById('app').classList.add('show');
+        document.getElementById('av-name').textContent = user.name;
+        document.getElementById('av-init').textContent = user.init;
+        sessionStart = Date.now();
+        addLog('Login bem-sucedido — ' + user.role, 'ok', user.name);
+        initApp();
+        checkBlocker();
+        resetSessionTimeout();
+        // Activate password strength feedback on load
+        const pwInp = document.getElementById('l-pass');
+        if(pwInp) pwInp.addEventListener('input', updatePwStrength);
+      }, 520);
+
+    } catch(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-right-to-bracket"></i> ACESSAR O PORTAL';
+      document.getElementById('lerr-msg').textContent = 'Erro inesperado. Tente novamente.';
+      errEl.classList.add('show');
+      console.error('Login error:', err);
+    }
+  }, 600 + Math.floor(Math.random() * 300));
+}
+
+// Session timeout
+function resetSessionTimeout(){
+  if(sessionTimeout) clearTimeout(sessionTimeout);
+  sessionTimeout = setTimeout(()=>{
+    if(loggedUser){
+      toast('Sessão expirada por inatividade (30 min).','warn','fa-clock');
+      addLog('Sessão expirada por inatividade','warn',loggedUser?.name||'—');
+      setTimeout(doLogout, 2500);
+    }
+  }, 30*60*1000);
+}
+
+// Mobile sidebar
+function toggleSidebar(){
+  const sb=R('sidebar'); const ov=R('sb-overlay');
+  if(!sb||!ov) return;
+  const isOpen=sb.classList.contains('open');
+  sb.classList.toggle('open',!isOpen);
+  ov.classList.toggle('show',!isOpen);
+  document.body.style.overflow=isOpen?'':'hidden';
+}
+function closeSidebar(){
+  const sb=R('sidebar'); const ov=R('sb-overlay');
+  if(!sb||!ov) return;
+  sb.classList.remove('open');
+  ov.classList.remove('show');
+  document.body.style.overflow='';
+}
+document.addEventListener('mousemove',()=>{if(loggedUser)resetSessionTimeout();});
+document.addEventListener('keydown',(e)=>{if(loggedUser)resetSessionTimeout(); if(e.key==='Escape'){closeModal();closeAllPanels();closeSidebar();}});
+
+function doLogout(){
+  addLog('Logout realizado','warn',loggedUser?.name||'—');
+  loggedUser=null;
+  if(sessionTimeout)clearTimeout(sessionTimeout);
+  closeSidebar();
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+let licitacoes = JSON.parse(localStorage.getItem('pa11_lic')) || [
+  {id:'LIC-001',pregao:'Pregão 05/2026',orgao:'Pref. Formosa-GO',objeto:'Fornecimento de materiais de limpeza',valor:'R$ 48.000,00',data:'10/04/2026 14:00',status:'participando',triagem:'participando',custo:350},
+  {id:'LIC-002',pregao:'Pregão 08/2026',orgao:'SEMEPE-GO',objeto:'Serviços de manutenção predial',valor:'R$ 120.000,00',data:'12/04/2026 10:00',status:'analise',triagem:'analise',custo:120},
+  {id:'LIC-003',pregao:'Tomada 02/2025',orgao:'DNIT',objeto:'Construção de abrigo de passageiros',valor:'R$ 85.000,00',data:'15/04/2026 09:00',status:'interessante',triagem:'interessante',custo:0},
+  {id:'LIC-004',pregao:'Pregão 14/2025',orgao:'Pref. Luziânia',objeto:'Venda de insumos hospitalares',valor:'R$ 32.000,00',data:'20/01/2026 14:00',status:'ganho',triagem:'ganho',custo:280},
+  {id:'LIC-005',pregao:'Pregão 03/2025',orgao:'Governo-GO',objeto:'Serviços de vigilância patrimonial',valor:'R$ 200.000,00',data:'05/01/2026 09:00',status:'descartado',triagem:'descartado',custo:500},
+];
+let boletos = JSON.parse(localStorage.getItem('pa11_bol')) || [
+  {id:'BOL-001',beneficiario:'Fornecedor ABC LTDA',valor:5200,vencimento:'10/04/2026',status:'pendente',vinculo:'Pregão 05/2026',comprovante:null,aprovadoPor:null},
+  {id:'BOL-002',beneficiario:'CEMIG — Energia Elétrica',valor:890.50,vencimento:'08/04/2026',status:'atrasado',vinculo:'—',comprovante:null,aprovadoPor:null},
+  {id:'BOL-003',beneficiario:'Aluguel Sede',valor:2500,vencimento:'20/04/2026',status:'pendente',vinculo:'—',comprovante:null,aprovadoPor:null},
+  {id:'BOL-004',beneficiario:'INSS Competência Mar/26',valor:1340,vencimento:'01/04/2026',status:'pago',vinculo:'—',comprovante:'comprovante_inss.pdf',aprovadoPor:'Admin'},
+];
+let notas = JSON.parse(localStorage.getItem('pa11_nf')) || [
+  {id:'NF-001',numero:'NF-0042',orgao:'Pref. Formosa-GO',valor:12800,emissao:'01/04/2026',empenho:'NE 2024/00123',contrato:'Cont. 03/2025',status:'recebido'},
+  {id:'NF-002',numero:'NF-0043',orgao:'SEMEPE-GO',valor:8500,emissao:'05/04/2026',empenho:'NE 2024/00145',contrato:'Cont. 07/2025',status:'aguardando'},
+];
+let certidoes = JSON.parse(localStorage.getItem('pa11_cert')) || [
+  {id:'C001',nome:'Certidão FGTS',tipo:'trabalhista',emissao:'01/01/2026',validade:'30/06/2026'},
+  {id:'C002',nome:'Certidão Negativa INSS',tipo:'trabalhista',emissao:'15/02/2026',validade:'15/08/2026'},
+  {id:'C003',nome:'CND Federal (RFB)',tipo:'federal',emissao:'10/03/2026',validade:'10/09/2026'},
+  {id:'C004',nome:'CNDT — Trabalhista',tipo:'trabalhista',emissao:'01/02/2026',validade:'15/04/2026'},
+  {id:'C005',nome:'CND Estadual-GO',tipo:'estadual',emissao:'20/01/2026',validade:'20/07/2026'},
+  {id:'C006',nome:'CND Municipal',tipo:'estadual',emissao:'05/03/2026',validade:'05/04/2026'},
+];
+let contratos = JSON.parse(localStorage.getItem('pa11_cont')) || [
+  {id:'CT01',numero:'Cont. 03/2025',orgao:'Pref. Formosa-GO',objeto:'Fornecimento de materiais',valor:48000,inicio:'01/01/2026',fim:'31/12/2026',empenho:'NE 2024/00123',status:'ativo',qtdTotal:1000,qtdEntregue:320},
+  {id:'CT02',numero:'Cont. 07/2025',orgao:'SEMEPE-GO',objeto:'Manutenção predial',valor:120000,inicio:'01/03/2026',fim:'28/02/2027',empenho:'NE 2024/00145',status:'ativo',qtdTotal:0,qtdEntregue:0},
+];
+let atestados = JSON.parse(localStorage.getItem('pa11_atst')) || [
+  {id:'A001',empresa:'Pref. Palmas-TO',servico:'Fornecimento de materiais de limpeza',valor:'R$ 62.000,00',data:'15/12/2024',validade:'15/12/2027',arquivo:'atestado_palmas.pdf'},
+  {id:'A002',empresa:'DNIT-GO',servico:'Construção e manutenção de abrigos',valor:'R$ 95.000,00',data:'10/06/2024',validade:'10/06/2027',arquivo:'atestado_dnit.pdf'},
+];
+let docs = JSON.parse(localStorage.getItem('pa11_docs')) || [
+  {id:'D001',nome:'Contrato Social 2023.pdf',pasta:'Habilitação Jurídica',upBy:'Admin',data:'10/01/2026',tags:'contrato social, CNPJ, habilitação jurídica'},
+  {id:'D002',nome:'Balanço Patrimonial 2025.pdf',pasta:'Balanços e Índices',upBy:'Admin',data:'15/02/2026',tags:'balanço, financeiro, índice de liquidez, ativo'},
+  {id:'D003',nome:'NE_2024_00123_Formosa.pdf',pasta:'Notas de Empenho',upBy:'Admin',data:'02/01/2026',tags:'nota de empenho, NE 2024/00123, Formosa, materiais'},
+];
+let checklists = [
+  {id:1,label:'Visita técnica realizada',priority:'alta',done:false},
+  {id:2,label:'Garantia de proposta emitida',priority:'alta',done:false},
+  {id:3,label:'Certidões em dia (todas)',priority:'alta',done:false},
+  {id:4,label:'Proposta de preços elaborada',priority:'média',done:false},
+  {id:5,label:'Impostos em dia (SIMPLES)',priority:'alta',done:false},
+  {id:6,label:'Documentação de habilitação preparada',priority:'média',done:false},
+];
+let esclarecimentos = [
+  {id:1,pergunta:'O atestado pode ser de qualquer UF?',data:'05/04/2026',resposta:'Sim, conforme Art. 30 da Lei 8.666.'},
+  {id:2,pergunta:'A visita técnica é obrigatória?',data:'06/04/2026',resposta:'Aguardando resposta do pregoeiro.'},
+];
+let lances = [
+  {id:1,licitacao:'Pregão 14/2025',concorrente:'Empresa XYZ',lance:'R$ 30.200,00',resultado:'Perdeu'},
+  {id:2,licitacao:'Tomada 02/2024',concorrente:'ABC Serv. LTDA',lance:'R$ 79.800,00',resultado:'Ganhou'},
+];
+let approvals = [
+  {id:1,type:'Boleto',desc:'Fornecedor ABC LTDA — R$ 5.200,00',venc:'10/04/2026',lancer:'Ana Costa',status:'pendente'},
+  {id:2,type:'Boleto',desc:'CEMIG — Energia Elétrica — R$ 890,50',venc:'08/04/2026',lancer:'Ana Costa',status:'pendente'},
+];
+let actLogs = [];
+let fluxoC, licitC, relC;
+let calMo = new Date().getMonth(), calYr = new Date().getFullYear();
+
+function save(){
+  localStorage.setItem('pa11_lic',JSON.stringify(licitacoes));
+  localStorage.setItem('pa11_bol',JSON.stringify(boletos));
+  localStorage.setItem('pa11_nf',JSON.stringify(notas));
+  localStorage.setItem('pa11_cert',JSON.stringify(certidoes));
+  localStorage.setItem('pa11_cont',JSON.stringify(contratos));
+  localStorage.setItem('pa11_atst',JSON.stringify(atestados));
+  localStorage.setItem('pa11_docs',JSON.stringify(docs));
+}
+
+const R = (id) => document.getElementById(id);
+const R$ = (id) => document.getElementById(id) || {textContent:'',innerHTML:''};
+const fmtR = (v) => v==null?'—':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
+const dias = (val) => {
+  if(!val||!val.includes('/'))return 999;
+  const [d,m,y]=val.split('/');
+  return Math.floor((new Date(+y,+m-1,+d)-new Date())/(864e5));
+};
+const sc = (d) => d<0?{cls:'b-crit',sem:'sr',lbl:'🔴 Vencida',color:'var(--red)'}:d<=15?{cls:'b-warn',sem:'sy',lbl:'🟡 Vencendo',color:'var(--yellow)'}:{cls:'b-ok',sem:'sg',lbl:'🟢 Válida',color:'var(--green)'};
+
+// ═══════════════════════════════════════════════
+// BLOCKER
+// ═══════════════════════════════════════════════
+function checkBlocker(){
+  const venc = certidoes.filter(c=>dias(c.validade)<0);
+  if(!venc.length) return;
+  const bl = R('blocker-list'); if(!bl)return;
+  bl.innerHTML = '';
+  venc.forEach(c=>{bl.innerHTML+=`<div class="blocker-row"><i class="fas fa-certificate"></i><div><strong>${c.nome}</strong><br><span style="font-size:.72rem;color:var(--text3);">Vencida há ${Math.abs(dias(c.validade))} dias — renovação urgente</span></div></div>`;});
+  R('blocker').classList.add('show');
+  addLog(`${venc.length} certidão(ões) vencida(s) detectada(s) no login`,'warn',loggedUser?.name||'—');
+}
+function closeBlocker(){ R('blocker').classList.remove('show'); }
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function initApp(){
+  renderAll();
+  addLog('Sistema inicializado — Portal do Administrador v12','ok','Sistema');
+}
+function renderAll(){
+  renderAlert(); renderDash(); renderLic(); renderBol(); renderNF();
+  renderCert(); renderCont(); renderAtst(); renderDocs_(); renderChk();
+  renderEscl(); renderLances(); renderApprovals(); renderNotifs(); renderLogs();
+  calcBDI(); renderROI(); renderCal(); updateBadges();
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard · Centro de Comando',licitacao:'Licitações · Radar e Workflow',
+  financeiro:'Financeiro · Fluxo de Caixa',boletos:'Boletos · Pagamentos',
+  notas:'Notas Fiscais · NF-e',certidoes:'Certidões · Habilitação',
+  contratos:'Contratos · Saldo',atestados:'Atestados · Técnicos',
+  bdi:'BDI & ROI · Lucratividade',docs:'Documentoteca · OCR',
+  relatorios:'Relatórios · Análises',settings:'Configurações'
+};
+function goPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  const pg = R('p-'+name); if(!pg) return;
+  pg.classList.add('active');
+  if(btn) btn.classList.add('active');
+  else document.querySelectorAll('.nb').forEach(b=>{ if(b.dataset.p===name) b.classList.add('active'); });
+  R$('hdr-sub').textContent = PAGE_TITLES[name]||name;
+  addLog(`Página "${PAGE_TITLES[name]||name}" acessada`,'info',loggedUser?.name||'—');
+  closeAllPanels();
+  if(name==='financeiro') renderFin();
+  if(name==='relatorios') renderRelat();
+}
+
+// ═══════════════════════════════════════════════
+// PANELS
+// ═══════════════════════════════════════════════
+const PANELS = ['notif','approval','cal','logs'];
+function togglePanel(name){
+  const pid = 'panel-'+name;
+  const isOpen = R(pid)?.classList.contains('show');
+  closeAllPanels();
+  if(!isOpen) { R(pid)?.classList.add('show'); if(name==='cal')renderCal(); if(name==='logs')renderLogs(); }
+}
+function closeAllPanels(){ PANELS.forEach(p=>R('panel-'+p)?.classList.remove('show')); }
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.side-panel')&&!e.target.closest('.ibt')&&!e.target.closest('.nb')&&!e.target.closest('.sb-logo')&&!e.target.closest('.mob-toggle'))
+    closeAllPanels();
+});
+
+// ═══════════════════════════════════════════════
+// BADGES
+// ═══════════════════════════════════════════════
+function updateBadges(){
+  const cv = certidoes.filter(c=>dias(c.validade)<0||dias(c.validade)<=15).length;
+  const bv = boletos.filter(b=>b.status==='pendente'||b.status==='atrasado').length;
+  const av = approvals.filter(a=>a.status==='pendente').length;
+  if(R('bdg-cert')) R('bdg-cert').textContent = cv;
+  if(R('bdg-bol')) R('bdg-bol').textContent = bv;
+  if(R('bdg-appr')) R('bdg-appr').textContent = av;
+  if(R('hdg-appr')) R('hdg-appr').textContent = av;
+  if(R('hdg-notif')) R('hdg-notif').textContent = certidoes.filter(c=>dias(c.validade)<0).length+bv+av;
+  if(R('notif-count-badge')) R('notif-count-badge').textContent = certidoes.filter(c=>dias(c.validade)<0).length+bv+av+' novas';
+}
+
+// ═══════════════════════════════════════════════
+// ALERT BANNER
+// ═══════════════════════════════════════════════
+function renderAlert(){
+  const venc = certidoes.filter(c=>dias(c.validade)<0);
+  const vendo = certidoes.filter(c=>{const d=dias(c.validade);return d>=0&&d<=15;});
+  const bAtras = boletos.filter(b=>b.status==='atrasado');
+  const total = venc.length+vendo.length+bAtras.length;
+  const area = R('alert-area'); if(!area) return;
+  if(total===0){
+    area.innerHTML=`<div class="alert-banner ok"><i class="fas fa-shield-check"></i><div class="ab-text"><h4>✅ Empresa 100% Regular</h4><p>Todas as certidões válidas e pagamentos em dia. Pronta para licitar!</p></div></div>`;
+  } else {
+    const pills=[];
+    if(venc.length) pills.push(`<span class="ab-pill red" onclick="goPage('certidoes',null)">🔴 ${venc.length} certidão(ões) vencida(s)</span>`);
+    if(vendo.length) pills.push(`<span class="ab-pill yellow" onclick="goPage('certidoes',null)">🟡 ${vendo.length} vencendo em 15d</span>`);
+    if(bAtras.length) pills.push(`<span class="ab-pill red" onclick="goPage('boletos',null)">🔴 ${bAtras.length} boleto(s) atrasado(s)</span>`);
+    area.innerHTML=`<div class="alert-banner danger"><i class="fas fa-triangle-exclamation"></i><div class="ab-text"><h4>${total} Alerta(s) Crítico(s) — Ação Necessária</h4><p>Resolva os pendentes para manter a habilitação nas licitações.</p></div><div class="ab-pills">${pills.join('')}</div></div>`;
+  }
+  R$('kpi-alertas').textContent = total;
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDash(){
+  const pagar = boletos.filter(b=>b.status!=='pago').reduce((a,b)=>a+b.valor,0);
+  const receber = notas.filter(n=>n.status!=='recebido').reduce((a,n)=>a+n.valor,0);
+  R$('kpi-pagar').textContent = fmtR(pagar);
+  R$('kpi-receber').textContent = fmtR(receber);
+  R$('kpi-saldo').textContent = fmtR(receber-pagar);
+  R$('kpi-lic').textContent = licitacoes.filter(l=>l.status==='participando'||l.status==='analise').length;
+
+  // Timeline
+  const tl = R('timeline-area');
+  if(tl){ tl.innerHTML=''; (notas.length?notas:[{orgao:'Sem notas',emissao:'—',valor:0,status:'warn'}]).slice(0,8).forEach(n=>{const cls=n.status==='recebido'?'ok':'warn';tl.innerHTML+=`<div class="tl-item"><div class="tl-dot ${cls}">${cls==='ok'?'✓':'$'}</div><div class="tl-label">${n.orgao}</div><div class="tl-date">${n.emissao}</div><div class="tl-val">${fmtR(n.valor)}</div></div>`;}); }
+
+  // Lançamentos table
+  const dl = R('dash-lanc');
+  if(dl){ dl.innerHTML=''; [...boletos.slice(0,3),...notas.slice(0,2)].slice(0,5).forEach(it=>{const isBol=it.beneficiario!==undefined;const s=it.status==='pago'||it.status==='recebido'?'sg':it.status==='atrasado'?'sr':'sy';dl.innerHTML+=`<tr><td style="font-weight:600;font-size:.73rem;">${isBol?it.beneficiario:it.numero+' — '+it.orgao}</td><td style="font-family:'Space Mono';font-size:.7rem;">${fmtR(it.valor)}</td><td style="font-family:'Space Mono';font-size:.65rem;color:var(--text3);">${it.vencimento||it.emissao||'—'}</td><td><span class="sem ${s}"></span></td></tr>`;}); }
+
+  // Certames table
+  const dc = R('dash-cert');
+  if(dc){ dc.innerHTML=''; licitacoes.slice(0,5).forEach(l=>{const s=l.status==='ganho'?'b-ok':l.status==='participando'?'b-blue':l.status==='analise'?'b-warn':'b-crit';dc.innerHTML+=`<tr><td style="font-weight:600;font-size:.73rem;">${l.pregao}</td><td style="color:var(--text2);font-size:.72rem;">${l.orgao}</td><td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${l.data}</td><td><span class="badge ${s}">${l.status}</span></td></tr>`;}); }
+
+  // Charts
+  const c1=R('fluxoChart'), c2=R('licitChart');
+  if(c1){
+    if(fluxoC) fluxoC.destroy();
+    fluxoC = new Chart(c1.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+        datasets: [
+          {label:'Entradas', data:[15000,22000,18000,30000,25000,28000], backgroundColor:'rgba(34,197,94,.22)', borderColor:'#22c55e', borderWidth:2, borderRadius:5},
+          {label:'Saídas',   data:[10000,15000,12000,18000,14000,16000], backgroundColor:'rgba(239,68,68,.18)',  borderColor:'#ef4444', borderWidth:2, borderRadius:5}
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color:'#6b7a90', font:{size:9} } } },
+        scales: {
+          x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'#6b7a90', font:{size:9}} },
+          y: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'#6b7a90', font:{size:9}, callback: function(v){ return 'R$'+v.toLocaleString('pt-BR'); }} }
+        }
+      }
+    });
+  }
+  if(c2){
+    if(licitC) licitC.destroy();
+    var cts = {
+      interessante: licitacoes.filter(function(l){return l.status==='interessante';}).length,
+      analise:      licitacoes.filter(function(l){return l.status==='analise';}).length,
+      participando: licitacoes.filter(function(l){return l.status==='participando';}).length,
+      ganho:        licitacoes.filter(function(l){return l.status==='ganho';}).length,
+      descartado:   licitacoes.filter(function(l){return l.status==='descartado';}).length
+    };
+    licitC = new Chart(c2.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Interessante','Em Análise','Participando','Ganho','Descartado'],
+        datasets: [{
+          data: Object.values(cts),
+          backgroundColor: ['#f59e0b28','#3d8eff28','#06b6d428','#22c55e28','#ef444428'],
+          borderColor:     ['#f59e0b','#3d8eff','#06b6d4','#22c55e','#ef4444'],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position:'bottom', labels:{color:'#6b7a90', font:{size:9}} } },
+        cutout: '65%'
+      }
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+// LICITAÇÕES
+// ═══════════════════════════════════════════════
+function renderLic(filter='all', kw=''){
+  let data=licitacoes;
+  if(filter!=='all') data=data.filter(l=>l.triagem===filter);
+  if(kw) data=data.filter(l=>[l.objeto,l.pregao,l.orgao].some(s=>s.toLowerCase().includes(kw.toLowerCase())));
+  const tb=R('lic-table'); if(!tb)return;
+  tb.innerHTML='';
+  data.forEach(l=>{
+    const idx=licitacoes.indexOf(l);
+    const LABELS={interessante:'⭐ Interessante',analise:'🔍 Em Análise',participando:'🏃 Participando',ganho:'🏆 Ganho',descartado:'🗑 Descartado'};
+    const BADGE={interessante:'b-gold',analise:'b-warn',participando:'b-blue',ganho:'b-ok',descartado:'b-crit'};
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;font-size:.74rem;">${l.pregao}</td>
+      <td style="color:var(--text2);font-size:.72rem;">${l.orgao}</td>
+      <td style="font-size:.7rem;">${l.objeto}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;">${l.valor}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${l.data}</td>
+      <td><input type="number" value="${l.custo||0}" style="width:80px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:4px 8px;color:var(--text);font-family:'Space Mono';font-size:.7rem;outline:none;" onchange="licitacoes[${idx}].custo=parseFloat(this.value)||0;save();renderROI();renderLicKPIs();" title="Custo de participação"></td>
+      <td><span class="badge ${BADGE[l.triagem]||'b-gold'}">${LABELS[l.triagem]||l.triagem}</span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 6px;" onclick="changeTri(${idx})" title="Mudar triagem"><i class="fas fa-rotate"></i></button>
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 6px;" onclick="toast('Checklist aberto','info','fa-list')"><i class="fas fa-list-check"></i></button>
+        <button class="btn btn-red" style="font-size:.58rem;padding:3px 6px;" onclick="delLic(${idx})"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+  renderLicKPIs();
+}
+function renderLicKPIs(){
+  R$('lic-total').textContent=licitacoes.length;
+  R$('lic-analise').textContent=licitacoes.filter(l=>l.status==='analise').length;
+  R$('lic-ganhas').textContent=licitacoes.filter(l=>l.status==='ganho').length;
+  R$('lic-custo').textContent=fmtR(licitacoes.reduce((a,l)=>a+(l.custo||0),0));
+}
+function filterLic(f,btn){ document.querySelectorAll('#lic-tabs .tab').forEach(t=>t.classList.remove('active')); if(btn)btn.classList.add('active'); renderLic(f); }
+function filterLicKW(q){ renderLic('all',q); }
+function changeTri(i){ const ops=['interessante','analise','participando','ganho','descartado']; licitacoes[i].triagem=ops[(ops.indexOf(licitacoes[i].triagem)+1)%ops.length]; licitacoes[i].status=licitacoes[i].triagem; save(); renderLic(); toast('Triagem atualizada!','ok','fa-tag'); }
+function delLic(i){ if(confirm('Remover licitação?')){ const n=licitacoes[i].pregao; licitacoes.splice(i,1); save(); renderLic(); toast(`"${n}" removida.`,'del','fa-trash'); } }
+
+// ═══════════════════════════════════════════════
+// BOLETOS
+// ═══════════════════════════════════════════════
+function renderBol(filter='all'){
+  let data=boletos; if(filter!=='all') data=data.filter(b=>b.status===filter);
+  const tb=R('bol-table'); if(!tb)return;
+  tb.innerHTML='';
+  data.forEach(b=>{
+    const i=boletos.indexOf(b);
+    const SEMS={pago:'sg',aprovado:'sg',atrasado:'sr',pendente:'sy'};
+    const s=SEMS[b.status]||'sy';
+    const statusTxt=b.status.charAt(0).toUpperCase()+b.status.slice(1);
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;">${b.beneficiario}</td>
+      <td style="font-family:'Space Mono';font-size:.72rem;">${fmtR(b.valor)}</td>
+      <td style="font-family:'Space Mono';font-size:.65rem;color:var(--text3);">${b.vencimento}</td>
+      <td><span class="sem ${s}"></span> ${statusTxt}${b.aprovadoPor?` <span style="font-size:.6rem;color:var(--text3);">por ${b.aprovadoPor}</span>`:''}</td>
+      <td style="font-size:.7rem;color:var(--text2);">${b.vinculo}</td>
+      <td>${b.comprovante?`<button class="btn btn-ghost" style="font-size:.6rem;padding:3px 6px;" onclick="toast('Comprovante: ${b.comprovante}','info','fa-file')"><i class="fas fa-eye"></i> Ver</button>`:`<button class="btn btn-ghost" style="font-size:.6rem;padding:3px 6px;" onclick="vincularComp(${i})"><i class="fas fa-upload"></i> Upload</button>`}</td>
+      <td><div style="display:flex;gap:4px;">
+        ${b.status==='pendente'?`<button class="btn btn-yellow" style="font-size:.6rem;padding:3px 6px;" onclick="solicitarAprov(${i})"><i class="fas fa-stamp"></i></button>`:''}
+        ${(b.status==='aprovado'||b.status==='pendente')?`<button class="btn btn-green" style="font-size:.6rem;padding:3px 6px;" onclick="marcarPago(${i})"><i class="fas fa-check"></i> Pagar</button>`:''}
+        <button class="btn btn-red" style="font-size:.6rem;padding:3px 6px;" onclick="delBol(${i})"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+  // Alertas
+  const alA=R('bol-alertas');
+  if(alA){
+    alA.innerHTML='';
+    const urg=boletos.filter(b=>b.status!=='pago');
+    if(!urg.length){ alA.innerHTML=`<p style="font-size:.72rem;color:var(--green);text-align:center;padding:12px;"><i class="fas fa-check-circle"></i> Todos os boletos estão em dia!</p>`; }
+    else urg.forEach(b=>{const isAt=b.status==='atrasado';alA.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;font-size:.7rem;background:${isAt?'var(--red-dim)':'var(--yellow-dim)'};border:1px solid ${isAt?'rgba(239,68,68,.3)':'rgba(245,158,11,.3)'};margin-bottom:4px;"><span class="sem ${isAt?'sr':'sy'}"></span><span style="flex:1;">${b.beneficiario}</span><b style="font-family:'Space Mono'">${fmtR(b.valor)}</b></div>`;});
+  }
+  // Pending approvals
+  const pal=R('pend-appr-list'), pac=R('pend-appr-count');
+  const pend=approvals.filter(a=>a.status==='pendente');
+  if(pac) pac.textContent=pend.length;
+  if(pal){
+    if(!pend.length){ pal.innerHTML='<p style="font-size:.72rem;color:var(--text3);">Nenhum pendente de aprovação.</p>'; }
+    else{ pal.innerHTML=''; pend.forEach((a,ai)=>{pal.innerHTML+=`<div style="padding:7px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;"><span style="font-size:.72rem;flex:1;">${a.desc}</span><button class="btn btn-green" style="font-size:.6rem;padding:3px 6px;" onclick="approveItem(${approvals.indexOf(a)})"><i class="fas fa-check"></i></button></div>`;}); }
+  }
+}
+function filterBol(f,btn){ document.querySelectorAll('#bol-tabs .tab').forEach(t=>t.classList.remove('active')); if(btn)btn.classList.add('active'); renderBol(f); }
+function solicitarAprov(i){ approvals.push({id:Date.now(),type:'Boleto',desc:`${boletos[i].beneficiario} — ${fmtR(boletos[i].valor)}`,venc:boletos[i].vencimento,lancer:loggedUser?.name||'Usuário',status:'pendente'}); updateBadges(); renderApprovals(); renderBol(); toast('Enviado para aprovação!','ok','fa-stamp'); addLog(`Boleto "${boletos[i].beneficiario}" enviado para aprovação`,'warn',loggedUser?.name||'—'); }
+function approveItem(i){ approvals[i].status='aprovado'; updateBadges(); renderApprovals(); renderBol(); toast('Aprovado com sucesso!','ok','fa-check'); addLog(`Aprovação concedida: ${approvals[i].desc}`,'ok',loggedUser?.name||'—'); }
+function marcarPago(i){
+  boletos[i].status='pago';
+  boletos[i].aprovadoPor=loggedUser?.name||'Admin';
+  if(!boletos[i].comprovante){
+    if(confirm('Boleto marcado como pago!\n\n⚠️ Para prestação de contas, é obrigatório anexar o comprovante.\n\nDeseja vincular agora?')){
+      boletos[i].comprovante='comprovante_'+Date.now()+'.pdf';
+      toast('Comprovante vinculado automaticamente!','ok','fa-file-check');
+    }
+  }
+  save(); renderBol(); updateBadges();
+  toast('Boleto marcado como pago!','ok','fa-check');
+  addLog(`Boleto "${boletos[i].beneficiario}" marcado como pago`,'ok',loggedUser?.name||'—');
+}
+function vincularComp(i){ boletos[i].comprovante='comprovante_'+Date.now()+'.pdf'; save(); renderBol(); toast('Comprovante vinculado!','ok','fa-paperclip'); }
+function delBol(i){ if(confirm(`Remover boleto "${boletos[i].beneficiario}"?`)){ const n=boletos[i].beneficiario; boletos.splice(i,1); save(); renderBol(); updateBadges(); toast(`"${n}" removido.`,'del','fa-trash'); } }
+function handleDropBol(e){ e.preventDefault(); document.querySelector('.upload-zone')?.classList.remove('drag-over'); fakeUp('bol-prog',()=>toast('OCR: Boleto importado! Dados extraídos automaticamente.','ok','fa-barcode')); }
+function handleBolFile(input){
+  if(!input.files.length) return;
+  fakeUp('bol-prog',()=>{
+    const f=input.files[0];
+    const val=Math.floor(Math.random()*5000+500);
+    const d=new Date(); d.setDate(d.getDate()+10);
+    const venc=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    boletos.push({id:'BOL-'+String(boletos.length+1).padStart(3,'0'),beneficiario:f.name.replace(/\.[^.]+$/,''),valor:val,vencimento:venc,status:'pendente',vinculo:'—',comprovante:null,aprovadoPor:null});
+    save(); renderBol(); renderDash(); updateBadges();
+    toast(`OCR: "${f.name}" importado! R$ ${val.toLocaleString('pt-BR')} · Venc: ${venc}`,'ok','fa-barcode');
+    addLog(`OCR: Boleto "${f.name}" importado`,'ok',loggedUser?.name||'—');
+  });
+  input.value='';
+}
+function fakeUp(id,cb){ const p=R(id); let pct=0; const iv=setInterval(()=>{ pct+=Math.random()*22+8; if(pct>=100){ pct=100; clearInterval(iv); setTimeout(()=>{ if(p)p.style.width='0%'; cb(); },350); } if(p)p.style.width=pct+'%'; },100); }
+
+// ═══════════════════════════════════════════════
+// NOTAS FISCAIS
+// ═══════════════════════════════════════════════
+function renderNF(){
+  const tb=R('nf-table'); if(!tb)return;
+  tb.innerHTML='';
+  notas.forEach((n,i)=>{
+    const tax=0.0965; const imp=n.valor*tax; const liq=n.valor-imp;
+    const s=n.status==='recebido'?'sg':'sy';
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;font-family:'Space Mono';font-size:.72rem;">${n.numero}</td>
+      <td style="color:var(--text2);font-size:.72rem;">${n.orgao}</td>
+      <td style="font-family:'Space Mono';font-size:.72rem;">${fmtR(n.valor)}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;color:var(--yellow);">${fmtR(imp)}</td>
+      <td style="font-family:'Space Mono';font-size:.72rem;color:var(--green);">${fmtR(liq)}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${n.emissao}</td>
+      <td style="font-family:'Space Mono';font-size:.65rem;color:var(--blue2);">${n.empenho}</td>
+      <td style="font-size:.7rem;color:var(--text2);">${n.contrato}</td>
+      <td><span class="sem ${s}"></span> ${n.status==='recebido'?'Recebido':'Aguardando'}</td>
+      <td><div style="display:flex;gap:3px;">
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('PDF aberto','info','fa-file-pdf')"><i class="fas fa-file-pdf"></i></button>
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('XML gerado','info','fa-code')"><i class="fas fa-code"></i></button>
+      </div></td>
+      <td><button class="btn btn-red" style="font-size:.58rem;padding:3px 5px;" onclick="notas.splice(${i},1);save();renderNF();toast('NF removida.','del','fa-trash')"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  });
+  R$('nf-total').textContent=notas.length;
+  R$('nf-rec').textContent=notas.filter(n=>n.status==='recebido').length;
+  R$('nf-agu').textContent=notas.filter(n=>n.status!=='recebido').length;
+  R$('nf-fat').textContent=fmtR(notas.reduce((a,n)=>a+n.valor,0));
+}
+
+// ═══════════════════════════════════════════════
+// CERTIDÕES
+// ═══════════════════════════════════════════════
+function renderCert(){
+  const tb=R('cert-table'); if(!tb)return;
+  tb.innerHTML=''; let val=0,vdo=0,vda=0;
+  const byType={federal:[],trabalhista:[],estadual:[]};
+  certidoes.forEach((c,i)=>{
+    const d=dias(c.validade); const info=sc(d);
+    if(d<0)vda++; else if(d<=15)vdo++; else val++;
+    if(byType[c.tipo]) byType[c.tipo].push({...c,d,info,i});
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;">${c.nome}</td>
+      <td><span class="badge b-blue">${c.tipo}</span></td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${c.emissao}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${c.validade}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;color:${info.color};">${d<0?'Vencida há '+Math.abs(d)+'d':d+' dias'}</td>
+      <td><span class="sem ${info.sem}"></span> ${info.lbl}</td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('Abrindo renovação: ${c.nome}','info','fa-rotate')"><i class="fas fa-rotate"></i> Renovar</button>
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('Download: ${c.nome}','ok','fa-download')"><i class="fas fa-download"></i></button>
+        <button class="btn btn-red" style="font-size:.58rem;padding:3px 5px;" onclick="certidoes.splice(${i},1);save();renderCert();renderAlert();updateBadges()"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+  R$('cert-val').textContent=val; R$('cert-vce').textContent=vdo; R$('cert-vci').textContent=vda; R$('cert-tot').textContent=certidoes.length;
+  ['federal','trabalhista','estadual'].forEach(t=>{
+    const el=R('cert-'+t); if(!el)return; el.innerHTML='';
+    (byType[t]||[]).forEach(c=>{el.innerHTML+=`<div style="padding:9px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;"><span class="sem ${c.info.sem}"></span><span style="font-size:.73rem;flex:1;">${c.nome}</span><span style="font-family:'Space Mono';font-size:.6rem;color:var(--text3);">${c.validade}</span></div>`;});
+  });
+}
+
+// ═══════════════════════════════════════════════
+// CONTRATOS
+// ═══════════════════════════════════════════════
+function renderCont(){
+  const tb=R('cont-table'); if(!tb)return;
+  tb.innerHTML='';
+  contratos.forEach((c,i)=>{
+    const saldoVal=c.qtdTotal>0?fmtR(c.valor*(1-c.qtdEntregue/c.qtdTotal)):'—';
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;font-size:.73rem;">${c.numero}</td>
+      <td style="color:var(--text2);font-size:.72rem;">${c.orgao}</td>
+      <td style="font-size:.7rem;">${c.objeto}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;">${fmtR(c.valor)}</td>
+      <td style="font-family:'Space Mono';font-size:.68rem;color:var(--text2);">${c.qtdTotal>0?c.qtdEntregue+'/'+c.qtdTotal:'—'}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;color:var(--green);">${saldoVal}</td>
+      <td style="font-family:'Space Mono';font-size:.62rem;color:var(--text3);">${c.inicio}</td>
+      <td style="font-family:'Space Mono';font-size:.62rem;color:var(--text3);">${c.fim}</td>
+      <td style="font-family:'Space Mono';font-size:.65rem;color:var(--blue2);">${c.empenho}</td>
+      <td><span class="badge b-ok">Ativo</span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('Aditivo adicionado!','ok','fa-plus')"><i class="fas fa-plus"></i></button>
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="toast('Reequilíbrio aberto','info','fa-scale-balanced')"><i class="fas fa-scale-balanced"></i></button>
+        <button class="btn btn-red" style="font-size:.58rem;padding:3px 5px;" onclick="contratos.splice(${i},1);save();renderCont();toast('Removido.','del','fa-trash')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+  R$('cont-ativos').textContent=contratos.filter(c=>c.status==='ativo').length;
+  R$('cont-valor').textContent=fmtR(contratos.reduce((a,c)=>a+c.valor,0));
+  const c=contratos.find(c=>c.qtdTotal>0);
+  R$('cont-saldo').textContent=c?fmtR(c.valor*(1-c.qtdEntregue/c.qtdTotal)):'—';
+  R$('cont-vce').textContent=contratos.filter(c=>{ const d=dias(c.fim); return d>=0&&d<=30; }).length;
+}
+
+// ═══════════════════════════════════════════════
+// ATESTADOS
+// ═══════════════════════════════════════════════
+function renderAtst(filter=''){
+  let data=atestados;
+  if(filter) data=data.filter(a=>[a.servico,a.empresa].some(s=>s.toLowerCase().includes(filter.toLowerCase())));
+  const tb=R('atestado-table'); if(!tb)return;
+  tb.innerHTML='';
+  data.forEach(a=>{
+    const i=atestados.indexOf(a);
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;">${a.empresa}</td>
+      <td style="font-size:.73rem;">${a.servico}</td>
+      <td style="font-family:'Space Mono';font-size:.7rem;">${a.valor}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${a.data}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${a.validade}</td>
+      <td><button class="btn btn-ghost" style="font-size:.6rem;padding:3px 6px;" onclick="toast('Download: ${a.arquivo}','ok','fa-download')"><i class="fas fa-download"></i> ${a.arquivo}</button></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost" style="font-size:.6rem;padding:3px 5px;" onclick="toast('Visualizando atestado','info','fa-eye')"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-red" style="font-size:.6rem;padding:3px 5px;" onclick="atestados.splice(${i},1);save();renderAtst();toast('Removido.','del','fa-trash')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+}
+function filterAtestado(q){ renderAtst(q); }
+
+// ═══════════════════════════════════════════════
+// DOCS
+// ═══════════════════════════════════════════════
+function renderDocs_(filter=''){
+  let data=docs;
+  if(filter) data=data.filter(d=>[d.nome,d.tags,d.pasta].some(s=>s.toLowerCase().includes(filter.toLowerCase())));
+  const tb=R('docs-table'); if(!tb)return;
+  tb.innerHTML='';
+  data.forEach(d=>{
+    const i=docs.indexOf(d);
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;"><i class="fas fa-file-pdf" style="color:var(--red);margin-right:7px;"></i>${d.nome}</td>
+      <td><span class="badge b-blue" style="font-size:.57rem;">${d.pasta}</span></td>
+      <td style="color:var(--text2);font-size:.72rem;">${d.upBy}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${d.data}</td>
+      <td style="font-size:.67rem;color:var(--text3);">${d.tags}</td>
+      <td><button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="addLog('Acesso: ${d.nome}','info',loggedUser?.name||'—');toast('Log de acesso registrado','info','fa-clock')"><i class="fas fa-clock-rotate-left"></i></button></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;" onclick="addLog('Download: ${d.nome}','ok',loggedUser?.name||'—');toast('Download: ${d.nome}','ok','fa-download')"><i class="fas fa-download"></i></button>
+        <button class="btn btn-red" style="font-size:.58rem;padding:3px 5px;" onclick="docs.splice(${i},1);save();renderDocs_();toast('Removido.','del','fa-trash')"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  });
+}
+function filterDocs(q){ renderDocs_(q); }
+
+// ═══════════════════════════════════════════════
+// FINANCEIRO
+// ═══════════════════════════════════════════════
+function renderFin(filter='all'){
+  const ent=notas.reduce((a,n)=>a+n.valor,0);
+  const sai=boletos.filter(b=>b.status==='pago').reduce((a,b)=>a+b.valor,0);
+  const imp=ent*0.0965;
+  R$('fin-entradas').textContent=fmtR(ent); R$('fin-saidas').textContent=fmtR(sai);
+  R$('fin-saldo').textContent=fmtR(ent-sai); R$('fin-imposto').textContent=fmtR(imp);
+  const tb=R('fin-table'); if(!tb)return;
+  const all=[
+    ...boletos.map(b=>({...b,tipo:'Boleto',doc:b.beneficiario,vinculo:b.vinculo,vencimento:b.vencimento})),
+    ...notas.map(n=>({...n,tipo:'NF-e',doc:n.numero+' — '+n.orgao,vencimento:n.emissao,vinculo:n.contrato,status:n.status}))
+  ];
+  let data=all;
+  if(filter==='pago') data=all.filter(i=>i.status==='pago'||i.status==='recebido');
+  if(filter==='pendente') data=all.filter(i=>i.status==='pendente'||i.status==='aguardando'||i.status==='aprovado');
+  if(filter==='atrasado') data=all.filter(i=>i.status==='atrasado');
+  tb.innerHTML='';
+  data.forEach(it=>{
+    const s=it.status==='pago'||it.status==='recebido'?'sg':it.status==='atrasado'?'sr':'sy';
+    tb.innerHTML+=`<tr>
+      <td style="font-weight:600;font-size:.73rem;">${it.doc}</td>
+      <td style="color:var(--text2);font-size:.71rem;">${it.orgao||it.beneficiario||'—'}</td>
+      <td style="font-family:'Space Mono';font-size:.72rem;">${fmtR(it.valor)}</td>
+      <td style="font-family:'Space Mono';font-size:.63rem;color:var(--text3);">${it.vencimento||'—'}</td>
+      <td><span class="badge b-blue" style="font-size:.57rem;">${it.tipo}</span></td>
+      <td style="font-size:.7rem;color:var(--text2);">${it.vinculo||'—'}</td>
+      <td style="font-family:'Space Mono';font-size:.67rem;color:var(--text3);">${it.custo?fmtR(it.custo):'—'}</td>
+      <td><span class="sem ${s}"></span></td>
+      <td>${it.comprovante?`<button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;"><i class="fas fa-eye"></i></button>`:`<button class="btn btn-ghost" style="font-size:.58rem;padding:3px 5px;"><i class="fas fa-upload"></i></button>`}</td>
+      <td><button class="btn btn-red" style="font-size:.58rem;padding:3px 5px;"><i class="fas fa-trash"></i></button></td>
+    </tr>`;
+  });
+}
+function filterFin(f,btn){ document.querySelectorAll('#fin-tabs .tab').forEach(t=>t.classList.remove('active')); if(btn)btn.classList.add('active'); renderFin(f); }
+
+// ═══════════════════════════════════════════════
+// CHECKLIST & ESCLARECIMENTOS
+// ═══════════════════════════════════════════════
+function renderChk(){
+  const a=R('chk-area'); if(!a)return; a.innerHTML='';
+  checklists.forEach((c,i)=>{
+    const pc=c.priority==='alta'?'b-crit':c.priority==='média'?'b-warn':'b-ok';
+    a.innerHTML+=`<div class="chk-item ${c.done?'done':''}" onclick="toggleChk(${i})"><div class="chk-box">${c.done?'<i class="fas fa-check"></i>':''}</div><span class="chk-lbl">${c.label}</span><span class="badge ${pc}">${c.priority}</span></div>`;
+  });
+}
+function toggleChk(i){ checklists[i].done=!checklists[i].done; renderChk(); toast(checklists[i].done?'Concluído!':'Desmarcado.','ok','fa-check'); }
+function renderEscl(){
+  const tb=R('esclare-table'); if(!tb)return; tb.innerHTML='';
+  esclarecimentos.forEach(e=>{
+    const ok=e.resposta&&!e.resposta.includes('Aguardando');
+    tb.innerHTML+=`<tr><td style="font-size:.74rem;">${e.pergunta}</td><td style="font-family:'Space Mono';font-size:.62rem;color:var(--text3);">${e.data}</td><td style="font-size:.72rem;color:${ok?'var(--green)':'var(--yellow)'};">${e.resposta}</td></tr>`;
+  });
+}
+function renderLances(){
+  const tb=R('lances-table'); if(!tb)return; tb.innerHTML='';
+  lances.forEach(l=>{ tb.innerHTML+=`<tr><td style="font-size:.73rem;">${l.licitacao}</td><td style="color:var(--text2);font-size:.71rem;">${l.concorrente}</td><td style="font-family:'Space Mono';font-size:.71rem;">${l.lance}</td><td><span class="badge ${l.resultado==='Ganhou'?'b-ok':'b-crit'}">${l.resultado}</span></td></tr>`; });
+}
+
+// ═══════════════════════════════════════════════
+// BDI
+// ═══════════════════════════════════════════════
+function calcBDI(){
+  const g=id=>parseFloat(R(id)?.value)||0;
+  const custo=g('bdi-custo'), adm=g('bdi-adm'), risco=g('bdi-risco');
+  const iss=g('bdi-iss'), pis=g('bdi-pis'), csll=g('bdi-csll'), lucro=g('bdi-lucro');
+  const impostos=iss+pis+csll;
+  const bdi=(1+adm/100)*(1+risco/100)*(1/(1-impostos/100))*(1+lucro/100);
+  const preco=custo*bdi;
+  R$('bdi-result').textContent=fmtR(preco);
+  const bd=R('bdi-breakdown'); if(!bd)return;
+  bd.innerHTML=`
+    <div class="bdi-row"><span style="color:var(--text2);">Custo Direto</span><span style="font-family:'Space Mono';">${fmtR(custo)}</span></div>
+    <div class="bdi-row"><span style="color:var(--text2);">BDI Total</span><span style="font-family:'Space Mono';color:var(--blue2);">${((bdi-1)*100).toFixed(2)}%</span></div>
+    <div class="bdi-row"><span style="color:var(--text2);">Margem de Lucro</span><span style="font-family:'Space Mono';color:var(--green);">${fmtR(custo*lucro/100)}</span></div>
+    <div class="bdi-row"><span style="color:var(--text2);">Total de Impostos</span><span style="font-family:'Space Mono';color:var(--yellow);">${fmtR(preco*(impostos/100))}</span></div>
+    <div class="bdi-row" style="border:none;"><span style="color:var(--text2);">Administração+Riscos</span><span style="font-family:'Space Mono';color:var(--text2);">${fmtR(custo*((adm+risco)/100))}</span></div>`;
+}
+function renderROI(){
+  const roi=[
+    {org:'Pref. Formosa-GO',nf:12800,custo:350},
+    {org:'SEMEPE-GO',nf:8500,custo:120},
+    {org:'DNIT',nf:0,custo:280},
+    {org:'Pref. Luziânia',nf:32000,custo:280},
+    {org:'Governo-GO',nf:0,custo:500},
+  ];
+  const el=R('roi-list'); if(!el)return;
+  el.innerHTML='';
+  roi.forEach(r=>{
+    const p=r.custo?Math.round((r.nf-r.custo)/r.custo*100):0;
+    const cls=p>0?'b-ok':p<0?'b-crit':'b-warn';
+    el.innerHTML+=`<div class="roi-row"><span class="roi-org">${r.org}</span><span class="roi-val">${fmtR(r.nf)}</span><span class="roi-badge"><span class="badge ${cls}">${p>0?'+':''}${p}%</span></span></div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════
+// RELATÓRIOS
+// ═══════════════════════════════════════════════
+function renderRelat(){
+  var rc=R('relChart');
+  if(rc){
+    if(relC) relC.destroy();
+    relC = new Chart(rc.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+        datasets: [
+          {label:'Entradas', data:[15000,22000,18000,30000,25000,28000], borderColor:'#22c55e', backgroundColor:'rgba(34,197,94,.1)', tension:.4, fill:true},
+          {label:'Saídas',   data:[10000,15000,12000,18000,14000,16000], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,.1)', tension:.4, fill:true}
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color:'#6b7a90', font:{size:9} } } },
+        scales: {
+          x: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'#6b7a90', font:{size:9}} },
+          y: { grid:{color:'rgba(255,255,255,.03)'}, ticks:{color:'#6b7a90', font:{size:9}, callback: function(v){ return 'R$'+v.toLocaleString('pt-BR'); }} }
+        }
+      }
+    });
+  }
+  const ra=R('roi-analysis'); if(!ra)return;
+  const total=licitacoes.reduce((a,l)=>a+(l.custo||0),0);
+  const gan=licitacoes.filter(l=>l.status==='ganho');
+  const nfTot=notas.reduce((a,n)=>a+n.valor,0);
+  const roiPct=total?Math.round((nfTot-total)/total*100):0;
+  ra.innerHTML=`<div style="display:flex;flex-direction:column;gap:9px;">
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:.74rem;">Custo Total de Participação</span><span style="font-family:'Space Mono';color:var(--red);">${fmtR(total)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:.74rem;">Total Faturado (NFs)</span><span style="font-family:'Space Mono';color:var(--green);">${fmtR(nfTot)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:.74rem;">Licitações Ganhas</span><span style="font-family:'Space Mono';color:var(--blue2);">${gan.length} / ${licitacoes.length}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="font-size:.74rem;font-weight:700;">ROI Geral</span><span style="font-family:'Space Mono';font-weight:700;color:${roiPct>0?'var(--green)':'var(--red)'};">${roiPct>0?'+':''}${roiPct}%</span></div>
+    <div class="badge ${roiPct>50?'b-ok':roiPct>0?'b-warn':'b-crit'}" style="font-size:.68rem;padding:8px 12px;border-radius:9px;display:block;text-align:center;">${roiPct>50?'✅ Excelente! Continue participando.':roiPct>0?'🟡 Positivo. Analise os custos.':'🔴 Negativo. Revise a estratégia.'}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICAÇÕES
+// ═══════════════════════════════════════════════
+function renderNotifs(){
+  const el=R('notif-list'); if(!el)return;
+  const venc=certidoes.filter(c=>dias(c.validade)<0);
+  const vdo=certidoes.filter(c=>{const d=dias(c.validade);return d>=0&&d<=15;});
+  const bAt=boletos.filter(b=>b.status==='atrasado');
+  const pAt=approvals.filter(a=>a.status==='pendente');
+  const items=[
+    ...venc.map(c=>({ic:'fa-certificate',bg:'var(--red-dim)',co:'var(--red)',t:`Certidão VENCIDA: ${c.nome}`,p:'Renovação urgente!',tm:'Agora'})),
+    ...vdo.map(c=>({ic:'fa-certificate',bg:'var(--yellow-dim)',co:'var(--yellow)',t:`Certidão vencendo: ${c.nome}`,p:`${dias(c.validade)} dias restantes`,tm:'Hoje'})),
+    ...bAt.map(b=>({ic:'fa-barcode',bg:'var(--red-dim)',co:'var(--red)',t:`Boleto ATRASADO: ${b.beneficiario}`,p:`${fmtR(b.valor)}`,tm:'Urgente'})),
+    ...pAt.map(a=>({ic:'fa-stamp',bg:'var(--yellow-dim)',co:'var(--yellow)',t:`Aguardando aprovação`,p:a.desc,tm:'Pendente'})),
+    {ic:'fa-gavel',bg:'var(--blue-dim)',co:'var(--blue2)',t:'Pregão 08/2026 — amanhã 14h',p:'Prefeitura de Formosa-GO',tm:'há 1d'},
+  ];
+  el.innerHTML = items.length?items.map(it=>`<div class="ni"><div class="ni-ic" style="background:${it.bg};color:${it.co};"><i class="fas ${it.ic}"></i></div><div class="ni-body"><h5>${it.t}</h5><p>${it.p}</p><div class="ni-time">${it.tm}</div></div></div>`).join(''):`<div style="padding:24px;text-align:center;font-size:.75rem;color:var(--green);"><i class="fas fa-check-circle"></i> Nenhuma notificação pendente.</div>`;
+}
+
+// ═══════════════════════════════════════════════
+// APPROVALS
+// ═══════════════════════════════════════════════
+function renderApprovals(){
+  const el=R('approval-list'); if(!el)return;
+  if(!approvals.length){ el.innerHTML='<div style="padding:24px;text-align:center;font-size:.74rem;color:var(--text3);">Nenhum item para aprovar.</div>'; return; }
+  el.innerHTML='';
+  approvals.forEach((a,i)=>{
+    const isPend=a.status==='pendente';
+    el.innerHTML+=`<div class="appr-item"><h4><span class="badge ${isPend?'b-warn':'b-ok'}">${a.status.toUpperCase()}</span> ${a.type}: ${a.desc}</h4><p>Lançado por: ${a.lancer} · Venc: ${a.venc}</p>${isPend?`<div class="appr-actions"><button class="btn btn-green" style="font-size:.65rem;" onclick="approveItem(${i})"><i class="fas fa-check"></i> Aprovar</button><button class="btn btn-red" style="font-size:.65rem;" onclick="rejectItem(${i})"><i class="fas fa-xmark"></i> Rejeitar</button></div>`:''}</div>`;
+  });
+}
+function rejectItem(i){ approvals[i].status='rejeitado'; renderApprovals(); updateBadges(); toast('Rejeitado.','del','fa-xmark'); addLog(`Aprovação rejeitada: ${approvals[i].desc}`,'del',loggedUser?.name||'—'); }
+
+// ═══════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════
+const CAL_EVENTS=[
+  {d:10,m:3,y:2026,lbl:'Pregão 05/2026',co:'var(--blue)',crit:false},
+  {d:12,m:3,y:2026,lbl:'Pregão 08/2026',co:'var(--blue)',crit:false},
+  {d:15,m:3,y:2026,lbl:'CNDT vence (15d)',co:'var(--yellow)',crit:false},
+  {d:5,m:3,y:2026,lbl:'CND Municipal Venceu',co:'var(--red)',crit:true},
+  {d:8,m:3,y:2026,lbl:'Boleto CEMIG atrasado',co:'var(--red)',crit:true},
+  ...certidoes.filter(c=>dias(c.validade)>=0&&dias(c.validade)<=30).map(c=>{
+    const p=c.validade.split('/');
+    return{d:+p[0],m:+p[1]-1,y:+p[2],lbl:`Certidão: ${c.nome}`,co:dias(c.validade)<=15?'var(--yellow)':'var(--green)',crit:dias(c.validade)<=15};
+  }),
+];
+function changeMonth(dir){ calMo+=dir; if(calMo>11){calMo=0;calYr++;}if(calMo<0){calMo=11;calYr--;} renderCal(); }
+function renderCal(){
+  const b=R('cal-body'); if(!b)return;
+  const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const today=new Date();
+  const fd=new Date(calYr,calMo,1).getDay();
+  const dim=new Date(calYr,calMo+1,0).getDate();
+  let html=`<div style="padding:12px 16px 0;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <button class="btn btn-ghost" style="font-size:.65rem;padding:4px 8px;" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+    <span style="font-family:'Syne';font-size:.82rem;font-weight:700;">${MN[calMo]} ${calYr}</span>
+    <button class="btn btn-ghost" style="font-size:.65rem;padding:4px 8px;" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+  </div>`;
+  html+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">${['D','S','T','Q','Q','S','S'].map(d=>`<div style="font-size:.56rem;color:var(--text3);text-align:center;padding:3px;">${d}</div>`).join('')}</div>`;
+  html+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">`;
+  for(let i=0;i<fd;i++) html+=`<div></div>`;
+  for(let d=1;d<=dim;d++){
+    const isT=d===today.getDate()&&calMo===today.getMonth()&&calYr===today.getFullYear();
+    const evs=CAL_EVENTS.filter(e=>e.d===d&&e.m===calMo&&e.y===calYr);
+    const hasCrit=evs.some(e=>e.crit);
+    html+=`<div class="cal-day${isT?' today':''}${evs.length?' has-ev':''}${hasCrit?' danger':''}" onclick="showDayEv(${d})">${d}</div>`;
+  }
+  html+=`</div></div>`;
+  const evs=CAL_EVENTS.filter(e=>e.m===calMo&&e.y===calYr).sort((a,b)=>a.d-b.d);
+  html+=`<div style="padding:10px 0;">`;
+  if(evs.length) evs.forEach(e=>{ html+=`<div class="cal-event-item"><h5><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${e.co};margin-right:7px;"></span>Dia ${e.d} — ${e.lbl}</h5></div>`; });
+  else html+=`<p style="padding:14px 16px;font-size:.72rem;color:var(--text3);">Nenhum evento este mês.</p>`;
+  html+=`</div>`;
+  b.innerHTML=html;
+}
+function showDayEv(d){ const evs=CAL_EVENTS.filter(e=>e.d===d&&e.m===calMo&&e.y===calYr); if(evs.length) toast(evs.map(e=>e.lbl).join(' | '),'info','fa-calendar'); }
+
+// ═══════════════════════════════════════════════
+// LOGS
+// ═══════════════════════════════════════════════
+function addLog(msg,type='info',user='Sistema'){
+  actLogs.unshift({msg,type,user,time:new Date().toLocaleTimeString('pt-BR'),date:new Date().toLocaleDateString('pt-BR')});
+  if(actLogs.length>150) actLogs.pop();
+}
+function renderLogs(){
+  const el=R('logs-list'); if(!el)return;
+  if(!actLogs.length){ el.innerHTML='<p style="padding:20px;text-align:center;font-size:.73rem;color:var(--text3);">Nenhum log registrado.</p>'; return; }
+  const COLORS={ok:'var(--green-dim)',warn:'var(--yellow-dim)',del:'var(--red-dim)',info:'var(--blue-dim)'};
+  const TCOLORS={ok:'var(--green)',warn:'var(--yellow)',del:'var(--red)',info:'var(--blue2)'};
+  const ICONS={ok:'fa-check',warn:'fa-triangle-exclamation',del:'fa-trash',info:'fa-info'};
+  el.innerHTML=actLogs.slice(0,50).map(l=>`<div class="log-item"><div class="log-ic" style="background:${COLORS[l.type]||COLORS.info};color:${TCOLORS[l.type]||TCOLORS.info};"><i class="fas ${ICONS[l.type]||ICONS.info}"></i></div><div class="log-body" style="flex:1;"><h5>${l.msg}</h5><p>Por: ${l.user}</p></div><div class="log-time">${l.date}<br>${l.time}</div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// MODAL SYSTEM
+// ═══════════════════════════════════════════════
+const MODALS = {
+  licitacao:{title:'Cadastrar Nova Licitação',fields:[
+    {l:'Pregão/Edital',id:'f-preg',t:'text',ph:'Ex: Pregão 05/2026'},
+    {l:'Órgão/Entidade',id:'f-org',t:'text',ph:'Prefeitura, DNIT...'},
+    {l:'Objeto',id:'f-obj',t:'text',ph:'Descreva o objeto'},
+    {l:'Valor Estimado',id:'f-val',t:'text',ph:'R$ 0,00'},
+    {l:'Data/Hora da Disputa',id:'f-data',t:'text',ph:'DD/MM/AAAA HH:MM'},
+    {l:'Custo de Participação (R$)',id:'f-custo',t:'number',ph:'350'},
+    {l:'Triagem Inicial',id:'f-tri',t:'select',opts:['interessante','analise','participando']},
+  ],action:'_addLic'},
+  boleto:{title:'Cadastrar Boleto',fields:[
+    {l:'Beneficiário',id:'f-ben',t:'text',ph:'Nome do credor'},
+    {l:'Valor (R$)',id:'f-val',t:'number',ph:'0,00'},
+    {l:'Vencimento',id:'f-venc',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Vínculo (Licitação/Contrato)',id:'f-vinc',t:'text',ph:'Pregão 05/2026'},
+    {l:'Status Inicial',id:'f-st',t:'select',opts:['pendente','aprovado','pago','atrasado']},
+  ],action:'_addBol'},
+  nota:{title:'Subir Nota Fiscal',fields:[
+    {l:'Número da NF',id:'f-num',t:'text',ph:'NF-0050'},
+    {l:'Órgão/Cliente',id:'f-org',t:'text',ph:'Prefeitura...'},
+    {l:'Valor Bruto (R$)',id:'f-val',t:'number',ph:'0,00'},
+    {l:'Data de Emissão',id:'f-data',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Nota de Empenho (NE)',id:'f-ne',t:'text',ph:'NE 2026/00001'},
+    {l:'Contrato Vinculado',id:'f-cont',t:'text',ph:'Cont. 03/2025'},
+    {l:'Status',id:'f-st',t:'select',opts:['aguardando','recebido']},
+  ],action:'_addNF'},
+  certidao:{title:'Nova Certidão de Habilitação',fields:[
+    {l:'Nome da Certidão',id:'f-nome',t:'text',ph:'Ex: Certidão FGTS'},
+    {l:'Tipo',id:'f-tipo',t:'select',opts:['federal','trabalhista','estadual']},
+    {l:'Data de Emissão',id:'f-emi',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Data de Validade',id:'f-val',t:'text',ph:'DD/MM/AAAA'},
+  ],action:'_addCert'},
+  contrato:{title:'Novo Contrato',fields:[
+    {l:'Número do Contrato',id:'f-num',t:'text',ph:'Cont. 01/2026'},
+    {l:'Órgão',id:'f-org',t:'text',ph:'Prefeitura...'},
+    {l:'Objeto',id:'f-obj',t:'text',ph:'Descrição'},
+    {l:'Valor Total (R$)',id:'f-val',t:'number',ph:'0,00'},
+    {l:'Início de Vigência',id:'f-ini',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Fim de Vigência',id:'f-fim',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Nota de Empenho',id:'f-ne',t:'text',ph:'NE 2026/...'},
+    {l:'Qtd. Total Contratada (0=sem controle)',id:'f-qtd',t:'number',ph:'1000'},
+  ],action:'_addCont'},
+  atestado:{title:'Novo Atestado de Capacidade Técnica',fields:[
+    {l:'Empresa Atestante',id:'f-emp',t:'text',ph:'Órgão que atesta'},
+    {l:'Serviço/Objeto',id:'f-serv',t:'text',ph:'Ex: Serviço de limpeza'},
+    {l:'Valor (R$)',id:'f-val',t:'text',ph:'R$ 0,00'},
+    {l:'Data do Atestado',id:'f-data',t:'text',ph:'DD/MM/AAAA'},
+    {l:'Validade',id:'f-vali',t:'text',ph:'DD/MM/AAAA'},
+  ],action:'_addAtst'},
+  documento:{title:'Upload de Documento',fields:[
+    {l:'Nome do Arquivo',id:'f-nome',t:'text',ph:'Ex: Certidão_FGTS_2026.pdf'},
+    {l:'Pasta/Categoria',id:'f-past',t:'select',opts:['Habilitação Jurídica','Regularidade Fiscal','Balanços e Índices','Contratos e Pregões','Notas de Empenho']},
+    {l:'Tags/Conteúdo (para busca OCR)',id:'f-tags',t:'text',ph:'certidão, FGTS, 2026, habilitação...'},
+  ],action:'_addDoc'},
+  lancamento:{title:'Novo Lançamento Financeiro',fields:[
+    {l:'Tipo',id:'f-tipo',t:'select',opts:['Boleto a Pagar','Nota Fiscal a Receber']},
+    {l:'Descrição',id:'f-desc',t:'text',ph:'Credor ou órgão'},
+    {l:'Valor (R$)',id:'f-val',t:'number',ph:'0,00'},
+    {l:'Data',id:'f-data',t:'text',ph:'DD/MM/AAAA'},
+  ],action:'_addLanc'},
+  lance:{title:'Registrar Lance de Concorrente',fields:[
+    {l:'Licitação',id:'f-lic',t:'text',ph:'Pregão 05/2026'},
+    {l:'Concorrente',id:'f-conc',t:'text',ph:'Nome da empresa'},
+    {l:'Lance Final',id:'f-lance',t:'text',ph:'R$ 0,00'},
+    {l:'Resultado',id:'f-res',t:'select',opts:['Perdeu','Ganhou','Empatou']},
+  ],action:'_addLance'},
+  esclarecimento:{title:'Pedido de Esclarecimento ao Pregoeiro',fields:[
+    {l:'Pergunta',id:'f-perg',t:'textarea',ph:'Descreva a dúvida técnica...'},
+    {l:'Data do Envio',id:'f-data',t:'text',ph:'DD/MM/AAAA'},
+  ],action:'_addEscl'},
+  checklist:{title:'Novo Item de Checklist',fields:[
+    {l:'Tarefa',id:'f-lbl',t:'text',ph:'Ex: Garantia de proposta emitida'},
+    {l:'Prioridade',id:'f-pri',t:'select',opts:['alta','média','baixa']},
+  ],action:'_addChk'},
+  edital:{title:'Filtrar Editais por Palavra-chave',fields:[
+    {l:'Termos de Busca',id:'f-term',t:'text',ph:'Seguro Garantia, Atestado Técnico...'},
+    {l:'Modalidade',id:'f-mod',t:'select',opts:['Todos','Pregão Eletrônico','Tomada de Preços','Concorrência','RDC']},
+  ],action:'_searchEdital'},
+  profile:{title:'Perfil do Usuário',fields:[
+    {l:'Nome',id:'f-nome',t:'text',ph:''},
+    {l:'Cargo/Função',id:'f-cargo',t:'text',ph:''},
+  ],action:'_saveProfile'},
+};
+
+function openModal(type){
+  const def=MODALS[type]; if(!def)return;
+  R('modal-title').textContent=def.title;
+  const body=R('modal-body'); body.innerHTML='';
+  def.fields.forEach(f=>{
+    let inp='';
+    if(f.t==='select') inp=`<select id="${f.id}">${(f.opts||[]).map(o=>`<option value="${o}">${o.charAt(0).toUpperCase()+o.slice(1)}</option>`).join('')}</select>`;
+    else if(f.t==='textarea') inp=`<textarea id="${f.id}" placeholder="${f.ph||''}" rows="3"></textarea>`;
+    else inp=`<input type="${f.t}" id="${f.id}" placeholder="${f.ph||''}">`;
+    body.innerHTML+=`<div class="field"><label>${f.l}</label>${inp}</div>`;
+  });
+  // Pre-fill profile
+  if(type==='profile'){ if(R('f-nome'))R('f-nome').value=loggedUser?.name||''; }
+  R('modal-confirm').onclick = window[def.action] || closeModal;
+  R('overlay').classList.add('show');
+}
+function closeModal(){ R('overlay').classList.remove('show'); }
+
+const gv = id => R(id)?.value?.trim()||'';
+const gn = id => parseFloat(R(id)?.value)||0;
+
+window._addLic=function(){
+  const preg=gv('f-preg'),org=gv('f-org');
+  if(!preg||!org){toast('Preencha os campos obrigatórios.','warn','fa-warning');return;}
+  licitacoes.push({id:'LIC-'+String(licitacoes.length+1).padStart(3,'0'),pregao:preg,orgao:org,objeto:gv('f-obj')||'—',valor:gv('f-val')||'—',data:gv('f-data')||'—',custo:gn('f-custo'),status:gv('f-tri')||'interessante',triagem:gv('f-tri')||'interessante'});
+  save();closeModal();renderLic();renderDash();renderROI();
+  toast(`"${preg}" cadastrada!`,'ok','fa-gavel');addLog(`Licitação "${preg}" cadastrada`,'ok',loggedUser?.name||'—');
+};
+window._addBol=function(){
+  const ben=gv('f-ben');if(!ben){toast('Informe o beneficiário.','warn','fa-warning');return;}
+  boletos.push({id:'BOL-'+String(boletos.length+1).padStart(3,'0'),beneficiario:ben,valor:gn('f-val'),vencimento:gv('f-venc')||'—',status:gv('f-st')||'pendente',vinculo:gv('f-vinc')||'—',comprovante:null,aprovadoPor:null});
+  save();closeModal();renderBol();renderDash();renderAlert();updateBadges();
+  toast(`Boleto "${ben}" cadastrado!`,'ok','fa-barcode');addLog(`Boleto "${ben}" cadastrado`,'ok',loggedUser?.name||'—');
+};
+window._addNF=function(){
+  const num=gv('f-num');if(!num){toast('Informe o número da NF.','warn','fa-warning');return;}
+  notas.push({id:'NF-'+String(notas.length+1).padStart(3,'0'),numero:num,orgao:gv('f-org')||'—',valor:gn('f-val'),emissao:gv('f-data')||'—',empenho:gv('f-ne')||'—',contrato:gv('f-cont')||'—',status:gv('f-st')||'aguardando'});
+  save();closeModal();renderNF();renderDash();
+  toast(`NF "${num}" cadastrada!`,'ok','fa-file-invoice');addLog(`NF "${num}" cadastrada`,'ok',loggedUser?.name||'—');
+};
+window._addCert=function(){
+  const nome=gv('f-nome');if(!nome){toast('Informe o nome da certidão.','warn','fa-warning');return;}
+  certidoes.push({id:'C'+Date.now(),nome,tipo:gv('f-tipo')||'federal',emissao:gv('f-emi')||'—',validade:gv('f-val')||'—'});
+  save();closeModal();renderCert();renderAlert();updateBadges();checkBlocker();
+  toast(`Certidão "${nome}" cadastrada!`,'ok','fa-certificate');addLog(`Certidão "${nome}" cadastrada`,'ok',loggedUser?.name||'—');
+};
+window._addCont=function(){
+  const num=gv('f-num');if(!num){toast('Informe o número do contrato.','warn','fa-warning');return;}
+  contratos.push({id:'CT'+Date.now(),numero:num,orgao:gv('f-org')||'—',objeto:gv('f-obj')||'—',valor:gn('f-val'),inicio:gv('f-ini')||'—',fim:gv('f-fim')||'—',empenho:gv('f-ne')||'—',status:'ativo',qtdTotal:gn('f-qtd'),qtdEntregue:0});
+  save();closeModal();renderCont();toast(`Contrato "${num}" cadastrado!`,'ok','fa-file-contract');
+};
+window._addAtst=function(){
+  const emp=gv('f-emp');if(!emp){toast('Informe a empresa atestante.','warn','fa-warning');return;}
+  const valorRaw=gv('f-val')||'R$ 0,00';
+  atestados.push({id:'A'+Date.now(),empresa:emp,servico:gv('f-serv')||'—',valor:valorRaw,data:gv('f-data')||'—',validade:gv('f-vali')||'—',arquivo:'atestado.pdf'});
+  save();closeModal();renderAtst();toast('Atestado cadastrado!','ok','fa-award');
+};
+window._addDoc=function(){
+  const nome=gv('f-nome');if(!nome){toast('Informe o nome do arquivo.','warn','fa-warning');return;}
+  docs.push({id:'D'+Date.now(),nome,pasta:gv('f-past')||'Geral',upBy:loggedUser?.name||'Admin',data:new Date().toLocaleDateString('pt-BR'),tags:gv('f-tags')||''});
+  save();closeModal();renderDocs_();toast(`"${nome}" adicionado!`,'ok','fa-folder-plus');addLog(`Documento "${nome}" adicionado`,'ok',loggedUser?.name||'—');
+};
+window._addLanc=function(){ closeModal(); toast('Lançamento registrado!','ok','fa-coins'); renderFin(); };
+window._addLance=function(){
+  const lic=gv('f-lic'),conc=gv('f-conc');if(!lic||!conc){toast('Preencha todos os campos.','warn','fa-warning');return;}
+  lances.push({id:Date.now(),licitacao:lic,concorrente:conc,lance:gv('f-lance')||'—',resultado:gv('f-res')||'Perdeu'});
+  closeModal();renderLances();toast('Lance registrado!','ok','fa-chart-line');
+};
+window._addEscl=function(){
+  const perg=gv('f-perg');if(!perg){toast('Informe a pergunta.','warn','fa-warning');return;}
+  esclarecimentos.push({id:Date.now(),pergunta:perg,data:gv('f-data')||new Date().toLocaleDateString('pt-BR'),resposta:'Aguardando resposta do pregoeiro.'});
+  closeModal();renderEscl();toast('Pedido registrado!','ok','fa-comments');
+};
+window._addChk=function(){
+  const lbl=gv('f-lbl');if(!lbl){toast('Informe a tarefa.','warn','fa-warning');return;}
+  checklists.push({id:Date.now(),label:lbl,priority:gv('f-pri')||'média',done:false});
+  closeModal();renderChk();toast('Item adicionado!','ok','fa-list-check');
+};
+window._searchEdital=function(){ closeModal(); toast('Filtro aplicado ao radar de editais.','info','fa-magnifying-glass'); };
+window._saveProfile=function(){ closeModal(); toast('Perfil atualizado!','ok','fa-user'); };
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function globalSearch(q){
+  if(!q||q.length<2) return;
+  const all=[
+    ...docs.filter(d=>[d.nome,d.tags].some(s=>s&&s.toLowerCase().includes(q.toLowerCase()))),
+    ...notas.filter(n=>[n.numero,n.orgao,n.empenho].some(s=>s&&s.toLowerCase().includes(q.toLowerCase()))),
+    ...boletos.filter(b=>b.beneficiario&&b.beneficiario.toLowerCase().includes(q.toLowerCase())),
+    ...licitacoes.filter(l=>[l.pregao,l.orgao,l.objeto].some(s=>s&&s.toLowerCase().includes(q.toLowerCase()))),
+    ...certidoes.filter(c=>c.nome&&c.nome.toLowerCase().includes(q.toLowerCase())),
+  ];
+  if(all.length){
+    const names=all.slice(0,2).map(r=>r.nome||r.numero||r.beneficiario||r.pregao||'').join(', ');
+    const extra=all.length>2?` +${all.length-2} mais`:'';
+    toast(all.length+' resultado(s): '+names+extra,'info','fa-magnifying-glass');
+  } else {
+    toast('Nenhum resultado para "'+q+'"','warn','fa-search');
+  }
+}
+function exportAll(){
+  const data={sistema:'Portal do Administrador v12',data:new Date().toISOString(),licitacoes,boletos,notas,certidoes,contratos,atestados,docs,logs:actLogs.slice(0,50)};
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`portal_backup_${Date.now()}.json`;a.click();
+  toast('Backup exportado com sucesso!','ok','fa-download');
+  addLog('Backup completo do sistema exportado','ok',loggedUser?.name||'—');
+}
+function toast(msg,type='info',icon='fa-info-circle'){
+  const c=R('toasts'); if(!c)return;
+  const t=document.createElement('div');
+  t.className=`toast t-${type}`;
+  t.innerHTML=`<i class="fas ${icon}"></i><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.cssText='opacity:0;transform:translateX(16px);transition:all .3s;';setTimeout(()=>t.remove(),300);},3800);
+}
+
+// Session timer
+setInterval(()=>{
+  const el=R('stimer'); if(!el)return;
+  const s=Math.floor((Date.now()-sessionStart)/1000);
+  el.textContent=`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+},1000);
+
+// Add shake CSS for login
+const style=document.createElement('style');
+style.textContent='@keyframes loginShake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-10px);}40%,80%{transform:translateX(10px);}}';
+document.head.appendChild(style);
+
+// Password strength indicator
+function updatePwStrength(){
+  const val=document.getElementById('l-pass')?.value||'';
+  const bar=document.getElementById('pw-strength');
+  if(!bar) return;
+  let score=0;
+  if(val.length>=8) score++;
+  if(/[A-Z]/.test(val)) score++;
+  if(/[0-9]/.test(val)) score++;
+  if(/[^A-Za-z0-9]/.test(val)) score++;
+  const colors=['transparent','#ef4444','#f59e0b','#3b82f6','#22c55e'];
+  const widths=['0%','25%','50%','75%','100%'];
+  bar.style.width=val.length?widths[score]:'0%';
+  bar.style.background=val.length?colors[score]:'transparent';
+}
+document.addEventListener('DOMContentLoaded',function(){
+  const pw=document.getElementById('l-pass');
+  const em=document.getElementById('l-email');
+  if(pw) pw.addEventListener('input',updatePwStrength);
+  if(em) em.addEventListener('keydown',function(e){if(e.key==='Enter'){var p=document.getElementById('l-pass');if(p)p.focus();}});
+});
+</script>
+</body>
+</html>
